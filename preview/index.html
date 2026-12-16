@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>メモ管理 アプリ版プレビュー</title>
+<title>ねこの支払いメモ アプリ版プレビュー</title>
 <meta name="claude:search" content="毎月の収入と支払いを管理するiPhoneアプリの確認用プレビュー。支払日の設定と通知予約の内容を確かめられる。">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -173,7 +173,7 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 </script>
 <main>
 <div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
-<h1>メモ管理</h1>
+<h1>ねこの支払いメモ</h1>
 <div id="pinSpace"></div>
 <div id="pin">
 <div class="mnav"><button id="prevM" type="button" aria-label="前の月">‹</button><b id="ym"></b><span><button id="toNow" type="button">今月へ</button><button id="nextM" type="button" aria-label="次の月">›</button></span></div>
@@ -549,7 +549,7 @@ if(LN){
     if($("nOn").checked){
       let p=await LN.checkPermissions().catch(()=>({display:"denied"}));
       if(p.display!=="granted")p=await LN.requestPermissions().catch(()=>({display:"denied"}));
-      if(p.display!=="granted"){nset.on=false;show();nmsg("iPhoneの「設定」→「メモ管理」→「通知」で、通知をオンにしてください。");return}
+      if(p.display!=="granted"){nset.on=false;show();nmsg("iPhoneの「設定」→「ねこの支払いメモ」→「通知」で、通知をオンにしてください。");return}
       nset.on=true;nmsg("オンにしました。「日付」を入れた支払いの日にお知らせします。");
     }else{nset.on=false;nmsg("オフにしました。")}
     keep();
