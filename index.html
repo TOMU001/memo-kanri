@@ -444,7 +444,8 @@ $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{importD
 
 /* ---- sticky header shadow ---- */
 const pin=$("pin"),sentinel=document.createElement("div");pin.before(sentinel);
-try{const pinObs=new IntersectionObserver(e=>pin.classList.toggle("stuck",!e[0].isIntersecting));pinObs.observe(sentinel)}catch(e){}
+const onScroll=()=>pin.classList.toggle("stuck",sentinel.getBoundingClientRect().top<0);
+addEventListener("scroll",onScroll,{passive:true});onScroll();
 
 /* ---- boot ---- */
 const s=clean(load());
