@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>メモ管理</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="メモ管理">
+<meta name="theme-color" content="#fff4dc">
+<meta name="claude:search" content="メモ管理は、スマホで使う毎月の支払いチェックリストとメモ帳。クリーム色の紙のような画面で、項目にチェックを付けると取り消し線付きで下に移り、ハンドルをドラッグして並べ替えられる。金額を入れると合計と残りが出て、下のメモ欄は自動保存。買い物リストやToDoアプリに近い見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff4dc;--ink:#1f1f1f;--mute:#8a8578;--line:#eadfc4;--acc:#f0a020;--field:#fffaf0;--ph:#cfc4a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a2418;--ink:#f3ecdc;--mute:#a39a86;--line:#40382a;--field:#332c1f;--ph:#5c5340}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a2418;--ink:#f3ecdc;--mute:#a39a86;--line:#40382a;--field:#332c1f;--ph:#5c5340}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:700}
+.tag{display:flex;align-items:center;gap:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+h1{font-size:clamp(28px,8vw,36px);line-height:1.1;margin:6px 0 4px;font-weight:700}
+.sums{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:0 0 14px}
+.sums b{color:var(--ink);font-size:15px;margin-left:4px}
+.sums .left b{color:var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+ul{list-style:none;margin:0;padding:6px 0}
+li{display:flex;align-items:center;gap:4px;min-height:48px;background:var(--bg);border-radius:8px}
+li.drag{box-shadow:0 6px 20px #0003;position:relative;z-index:2}
+.hd{width:36px;height:44px;flex:none;border:0;background:none;cursor:grab;touch-action:none;display:grid;place-items:center;padding:0;color:var(--ink)}
+.hd span,.hd span::after{display:block;width:16px;height:2.5px;background:currentColor;border-radius:2px}
+.hd span{position:relative;top:-3px}.hd span::after{content:"";position:relative;top:4px}
+#done .hd{visibility:hidden}
+.ck{width:40px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.ck span{width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center}
+#done .ck span{background:var(--mute);border-color:var(--mute)}
+#done .ck span::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+input,textarea,button{font:inherit;color:inherit}
+.nm{flex:1;border:0;background:none;padding:10px 4px;font-size:16px;border-radius:6px}
+#done .nm{color:var(--mute);text-decoration:line-through}
+.am{width:72px;flex:none;border:0;border-bottom:1px solid transparent;background:none;padding:8px 4px;font-size:16px;text-align:right;color:var(--mute)}
+.am::placeholder{color:var(--ph)}
+.nm:focus,.am:focus{outline:none;background:var(--field)}
+.del{width:36px;height:44px;flex:none;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;opacity:.6}
+#done .am{text-decoration:line-through}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#addForm{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:36px;margin-bottom:8px}
+.plus{width:40px;flex:none;text-align:center;font-size:26px;line-height:1;font-weight:300;cursor:text}
+#newName{flex:1;border:0;border-bottom:2px solid var(--line);background:none;padding:10px 4px;font-size:16px;outline:none}
+#newName:focus{border-bottom-color:var(--acc)}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+#doneHead{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
+#doneHead span{font-size:13px;color:var(--mute);font-weight:700}
+#reset{font-size:13px;min-height:36px;padding:0 12px}
+#done li{opacity:.9}
+h2{font-size:13px;color:var(--mute);margin:28px 0 8px;font-weight:700}
+textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:14px;font-size:16px;line-height:1.7;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 2px 0;min-height:1.4em}
+#empty{color:var(--mute);padding:16px 6px}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;box-shadow:0 6px 24px #0004;max-width:calc(100% - 32px);font-size:14px}
+#toast.on{display:flex}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;max-width:340px}
+dialog::backdrop{background:#0008}
+dialog p{margin:0 0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:360px){.am{width:64px}.del{width:30px}}
+</style>
+</head>
+<body>
+<main>
+<div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
+<h1>メモ管理</h1>
+<div class="sums">
+  <span id="count">0/0 済み</span>
+  <span>合計<b id="total">¥0</b></span>
+  <span class="left">残り<b id="left">¥0</b></span>
+</div>
+<p class="note" id="status"></p>
+<hr>
+<ul id="open"></ul>
+<p id="empty" hidden>項目がありません。<button class="btn" id="seed" type="button">基本の9項目を入れる</button></p>
+<form id="addForm">
+  <label for="newName" class="plus" aria-hidden="true">＋</label>
+  <input id="newName" placeholder="追加する項目を入力" autocomplete="off" enterkeyhint="done" aria-label="新しい項目">
+  <button class="btn" id="addGo" type="submit">追加</button>
+</form>
+<hr>
+<div id="doneHead"><span id="doneLabel">完了 0件</span><button class="btn ghost" id="reset" type="button">新しい月にする</button></div>
+<ul id="done"></ul>
+
+<h2>メモ</h2>
+<textarea id="memo" aria-label="メモ" placeholder="引き落とし日、口座、支払い方法など"></textarea>
+<p class="note" id="saved"></p>
+</main>
+
+<div id="toast"><span id="toastMsg"></span><button class="btn" id="undo" type="button">元に戻す</button></div>
+<dialog id="dlg"><p>すべてのチェックを外して、新しい月を始めますか？金額とメモはそのまま残ります。</p>
+  <div class="row"><button class="btn" id="dlgOk" type="button">はい</button><button class="btn ghost" id="dlgNo" type="button">やめる</button></div></dialog>
+
+<script>
+{
+const DEFAULTS=["家賃+駐車場","通信費（ネット+スマホ）","車保険","国保","サブスク","法テラス","電気","ガス","水道"];
+const LS="pay-memo-v1";
+const $=id=>document.getElementById(id);
+const openL=$("open"),doneL=$("done"),memo=$("memo");
+let items=[],db=null,mode="local",lastEdit=0;
+const rows=new Map();
+const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const p2=n=>String(n).padStart(2,"0");
+const now=new Date();
+$("month").textContent=(now.getMonth()+1)+"月の支払い";
+function stampEdit(t){if(t&&t>lastEdit){lastEdit=t;const d=new Date(t);$("edited").textContent="編集："+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+p2(d.getMinutes())}}
+
+/* storage */
+const local={
+  load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}},
+  save(){try{localStorage.setItem(LS,JSON.stringify({items,memo:memo.value}))}catch(e){}}
+};
+const queues=new Map();
+function write(key,fn){
+  const p=(queues.get(key)||Promise.resolve()).then(fn).catch(e=>{
+    const c=e&&e.code||"error";
+    if(mode==="db"&&c!=="unavailable"&&c!=="resource_exhausted"){mode="local";local.save();status("クラウドに保存できないため、この端末に保存しています。")}
+    else status("保存できませんでした（"+c+"）");
+  });
+  queues.set(key,p);return p;
+}
+function saveItem(it){
+  it.at=Date.now();stampEdit(it.at);
+  if(mode==="db"){const {id,...body}=it;write("i"+id,()=>db.doc("items/"+id).set(body))}
+  else local.save();
+}
+function removeItem(id){
+  stampEdit(Date.now());
+  if(mode==="db")write("i"+id,()=>db.doc("items/"+id).delete());else local.save();
+}
+function status(t){$("status").textContent=t}
+const find=id=>items.find(x=>x.id===id);
+
+/* rows */
+function makeRow(it){
+  const li=document.createElement("li");
+  li.innerHTML='<button class="hd" type="button" aria-label="ドラッグで並べ替え"><span></span></button><button class="ck" type="button"><span></span></button><input class="nm" aria-label="項目名"><input class="am" inputmode="numeric" placeholder="金額" aria-label="金額"><button class="del" type="button" aria-label="削除">×</button>';
+  const [hd,ck,nm,am,del]=li.children;
+  li.dataset.id=it.id;nm.id="nm-"+it.id;am.id="am-"+it.id;
+  const me=()=>find(li.dataset.id);
+  ck.onclick=()=>{const x=me();x.done=!x.done;saveItem(x);paint()};
+  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;saveItem(x)};
+  nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
+  am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
+  am.oninput=()=>{const x=me(),d=am.value.replace(/[^\d]/g,"");x.amount=d?Number(d):null;sums()};
+  am.onblur=()=>{const x=me();am.value=fmt(x.amount);saveItem(x)};
+  am.onkeydown=e=>{if(e.key==="Enter")am.blur()};
+  del.onclick=()=>remove(li.dataset.id);
+  hd.addEventListener("pointerdown",e=>startDrag(e,li));
+  hd.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();nudge(li,e.key==="ArrowUp"?-1:1);hd.focus()}};
+  return li;
+}
+const fmt=a=>a!=null?a.toLocaleString("ja-JP"):"";
+function place(ul,arr){
+  let prev=null;
+  arr.forEach(it=>{
+    let li=rows.get(it.id);if(!li){li=makeRow(it);rows.set(it.id,li)}
+    const [,ck,nm,am]=li.children;
+    ck.setAttribute("aria-label",it.done?"未払いに戻す":"支払済にする");
+    if(document.activeElement!==nm)nm.value=it.name;
+    if(document.activeElement!==am)am.value=fmt(it.amount);
+    const want=prev?prev.nextElementSibling:ul.firstElementChild;
+    if(want!==li)ul.insertBefore(li,prev?prev.nextSibling:ul.firstChild);
+    prev=li;
+  });
+}
+function paint(){
+  const by=(a,b)=>(a.order??0)-(b.order??0);
+  const o=items.filter(x=>!x.done).sort(by),d=items.filter(x=>x.done).sort(by);
+  place(openL,o);place(doneL,d);
+  const ids=new Set(items.map(x=>x.id));
+  for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
+  $("empty").hidden=items.length>0;
+  $("doneLabel").textContent="完了 "+d.length+"件";
+  items.forEach(x=>stampEdit(x.at));
+  sums();
+}
+function sums(){
+  const n=items.length,dn=items.filter(x=>x.done);
+  $("count").textContent=dn.length+"/"+n+" 済み";
+  const t=items.reduce((s,x)=>s+(x.amount||0),0),p=dn.reduce((s,x)=>s+(x.amount||0),0);
+  $("total").textContent=yen(t);$("left").textContent=yen(t-p);
+}
+
+/* reorder */
+function saveOrder(){
+  [...openL.children].forEach((li,i)=>{const x=find(li.dataset.id);if(x&&x.order!==i+1){x.order=i+1;saveItem(x)}});
+}
+function nudge(li,dir){
+  const sib=dir<0?li.previousElementSibling:li.nextElementSibling;if(!sib)return;
+  dir<0?openL.insertBefore(li,sib):openL.insertBefore(sib,li);saveOrder();
+}
+let drag=null;
+function startDrag(e,li){
+  if(li.parentNode!==openL)return;
+  e.preventDefault();
+  const r=li.getBoundingClientRect();
+  drag={li,startY:e.clientY,off:0};
+  li.classList.add("drag");
+  try{e.target.setPointerCapture(e.pointerId)}catch(_){}
+  const move=ev=>{
+    const y=ev.clientY;
+    li.style.transform="translateY("+(y-drag.startY)+"px)";
+    const prev=li.previousElementSibling,next=li.nextElementSibling;
+    if(prev){const pr=prev.getBoundingClientRect();if(y<pr.top+pr.height/2){openL.insertBefore(li,prev);drag.startY-=pr.height;li.style.transform="translateY("+(y-drag.startY)+"px)"}}
+    if(next){const nr=next.getBoundingClientRect();if(y>nr.top+nr.height/2){openL.insertBefore(next,li);drag.startY+=nr.height;li.style.transform="translateY("+(y-drag.startY)+"px)"}}
+  };
+  const up=()=>{li.classList.remove("drag");li.style.transform="";removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);drag=null;saveOrder()};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+}
+
+/* actions */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let composing=false;
+$("newName").addEventListener("compositionstart",()=>composing=true);
+$("newName").addEventListener("compositionend",()=>composing=false);
+$("newName").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||composing||e.keyCode===229))e.preventDefault()},true);
+$("addForm").onsubmit=e=>{
+  e.preventDefault();const v=$("newName").value.trim();if(!v){$("newName").focus();return}
+  const order=items.reduce((m,x)=>Math.max(m,x.order??0),0)+1;
+  const it={id:uid(),name:v,done:false,amount:null,order};
+  items.push(it);saveItem(it);paint();$("newName").value="";$("newName").focus();
+};
+$("seed").onclick=()=>{DEFAULTS.forEach((n,i)=>{if(!find("d"+(i+1))){const it={id:"d"+(i+1),name:n,done:false,amount:null,order:i+1};items.push(it);saveItem(it)}});paint()};
+let last=null,tt;
+function remove(id){
+  const it=find(id);if(!it)return;
+  last={...it};items=items.filter(x=>x.id!==id);removeItem(id);paint();
+  $("toastMsg").textContent="「"+it.name+"」を削除しました";
+  $("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000);
+}
+$("undo").onclick=()=>{if(last){items.push(last);saveItem(last);last=null;paint()}$("toast").classList.remove("on")};
+$("reset").onclick=()=>{try{$("dlg").showModal()}catch(e){doReset()}};
+$("dlgNo").onclick=()=>$("dlg").close();
+$("dlgOk").onclick=()=>{$("dlg").close();doReset()};
+function doReset(){items.forEach(x=>{if(x.done){x.done=false;saveItem(x)}});paint()}
+
+/* memo */
+let mt,lastMemo=null;
+memo.oninput=()=>{$("saved").textContent="入力中…";clearTimeout(mt);mt=setTimeout(saveMemo,700)};
+function saveMemo(){
+  const v=memo.value;if(v===lastMemo){$("saved").textContent="保存済み";return}
+  lastMemo=v;const t=Date.now();stampEdit(t);
+  const ok=()=>{$("saved").textContent="保存しました"};
+  if(mode==="db")write("memo",()=>db.doc("notes/main").set({text:v,updated:t})).then(ok);
+  else{local.save();ok()}
+}
+
+/* boot */
+function startLocal(){
+  if(mode==="db")return;
+  const s=local.load();
+  if(s&&Array.isArray(s.items)){items=s.items;memo.value=s.memo||""}
+  else{items=DEFAULTS.map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1}));local.save()}
+  lastMemo=memo.value;paint();
+  status("この端末のブラウザに保存しています。");
+}
+async function startDb(){
+  try{db=await (window.claude&&window.claude.use?window.claude.use("db"):null)}catch(e){db=null}
+  if(!db){startLocal();return}
+  mode="db";status("");
+  const timer=setTimeout(()=>status("データに接続できません。通信状況を確認してください。"),10000);
+  db.collection("items").onSnapshot(snap=>{
+    if(mode!=="db")return;
+    if(!snap.metadata.fromCache){clearTimeout(timer);status("")}
+    if(snap.empty&&snap.metadata.fromCache)return;
+    if(drag)return;
+    const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const a=document.activeElement;
+    if(a&&a.classList&&a.classList.contains("am")){const id=a.closest("li").dataset.id,cur=find(id),f=fresh.find(x=>x.id===id);if(cur&&f)f.amount=cur.amount}
+    items=fresh;paint();
+  },e=>{clearTimeout(timer);status("データを読めませんでした（"+e.code+"）")});
+  db.doc("notes/main").onSnapshot(s=>{
+    if(mode!=="db")return;
+    const d=s.exists?s.data():null,t=d?(d.text||""):"";
+    if(document.activeElement!==memo&&t!==memo.value)memo.value=t;
+    if(document.activeElement!==memo)lastMemo=t;
+    if(d)stampEdit(d.updated);
+  },()=>{});
+}
+const fb=setTimeout(()=>{if(mode!=="db")startLocal()},4000);
+startDb().then(()=>clearTimeout(fb));
+}
+</script>
+</body>
+</html>
