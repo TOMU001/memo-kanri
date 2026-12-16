@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>メモ管理</title>
+<meta name="theme-color" content="#fff4dc">
+<style>
+:root{color-scheme:light dark;--bg:#fff4dc;--ink:#1f1f1f;--mute:#8a8578;--line:#eadfc4;--acc:#f0a020;--field:#fffaf0;--ph:#cfc4a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a2418;--ink:#f3ecdc;--mute:#a39a86;--line:#40382a;--field:#332c1f;--ph:#5c5340}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a2418;--ink:#f3ecdc;--mute:#a39a86;--line:#40382a;--field:#332c1f;--ph:#5c5340}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:700}
+.tag{display:flex;align-items:center;gap:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+h1{font-size:clamp(28px,8vw,36px);line-height:1.1;margin:6px 0 4px;font-weight:700}
+.sums{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:0 0 14px}
+.sums b{color:var(--ink);font-size:15px;margin-left:4px}
+.sums .left b{color:var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+ul{list-style:none;margin:0;padding:6px 0}
+li{display:flex;align-items:center;gap:4px;min-height:48px;background:var(--bg);border-radius:8px}
+li.drag{box-shadow:0 6px 20px #0003;position:relative;z-index:2}
+.hd{width:36px;height:44px;flex:none;border:0;background:none;cursor:grab;touch-action:none;display:grid;place-items:center;padding:0;color:var(--ink)}
+.hd span,.hd span::after{display:block;width:16px;height:2.5px;background:currentColor;border-radius:2px}
+.hd span{position:relative;top:-3px}.hd span::after{content:"";position:relative;top:4px}
+#done .hd{visibility:hidden}
+.ck{width:40px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.ck span{width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center}
+#done .ck span{background:var(--mute);border-color:var(--mute)}
+#done .ck span::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+input,textarea,button{font:inherit;color:inherit}
+.nm{flex:1;border:0;background:none;padding:10px 4px;font-size:16px;border-radius:6px}
+#done .nm{color:var(--mute);text-decoration:line-through}
+.am{width:72px;flex:none;border:0;border-bottom:1px solid transparent;background:none;padding:8px 4px;font-size:16px;text-align:right;color:var(--mute)}
+.am::placeholder{color:var(--ph)}
+.nm:focus,.am:focus{outline:none;background:var(--field)}
+.del{width:36px;height:44px;flex:none;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;opacity:.6}
+#done .am{text-decoration:line-through}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#addForm{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:36px;margin-bottom:8px}
+.plus{width:40px;flex:none;text-align:center;font-size:26px;line-height:1;font-weight:300;cursor:text}
+#newName{flex:1;border:0;border-bottom:2px solid var(--line);background:none;padding:10px 4px;font-size:16px;outline:none}
+#newName:focus{border-bottom-color:var(--acc)}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+#doneHead{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
+#doneHead span{font-size:13px;color:var(--mute);font-weight:700}
+#reset{font-size:13px;min-height:36px;padding:0 12px}
+#done li{opacity:.9}
+h2{font-size:13px;color:var(--mute);margin:28px 0 8px;font-weight:700}
+textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:14px;font-size:16px;line-height:1.7;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 2px 0;min-height:1.4em}
+#empty{color:var(--mute);padding:16px 6px}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;box-shadow:0 6px 24px #0004;max-width:calc(100% - 32px);font-size:14px}
+#toast.on{display:flex}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;max-width:340px}
+dialog::backdrop{background:#0008}
+dialog p{margin:0 0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:360px){.am{width:64px}.del{width:30px}}
+.card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.card div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px}
+.card span{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.card b{display:block;font-size:clamp(16px,4.6vw,22px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bal{background:var(--acc);border-color:var(--acc);color:#fff}
+.card .bal span{color:#fff;opacity:.9}
+.card .bal.neg{background:#e0566f;border-color:#e0566f}
+.sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.sub b{color:var(--ink)}
+#inc li{padding-left:36px}
+.inc .am{color:var(--ink)}
+.addf{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:36px;margin-bottom:8px}
+.addf input{flex:1;border:0;border-bottom:2px solid var(--line);background:none;padding:10px 4px;font-size:16px;outline:none}
+.addf input:focus{border-bottom-color:var(--acc)}
+details{margin-top:28px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.bk{padding:0 16px 16px}
+.bk p{font-size:14px;margin:0 0 10px;color:var(--mute)}
+.bk h3{font-size:14px;margin:16px 0 8px}
+#code{min-height:90px;font-size:13px;line-height:1.4;font-family:ui-monospace,monospace;word-break:break-all}
+#file{display:none}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 4px}
+.mnav button{width:48px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;border-radius:10px;color:var(--ink)}
+.mnav button:active{background:var(--line)}
+.mnav b{font-size:19px}
+.mnav span{display:flex;align-items:center}
+#toNow{width:auto;font-size:13px;padding:0 10px;color:var(--acc);font-weight:700}
+#toNow[hidden]{display:none}
+#mnote{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:12px;font-size:16px}
+#mnote:focus{outline:none;border-color:var(--acc)}
+#hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#hist button{width:100%;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;align-items:center;gap:4px 10px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;min-height:52px}
+#hist button.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#hist .m{font-weight:700}
+#hist .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+#hist .bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+#hist .bar i.neg{background:#e0566f}
+#hist .v{font-size:14px;font-weight:700;white-space:nowrap}
+#hist .s{grid-column:2/4;font-size:12px;color:var(--mute)}
+#histEmpty{font-size:14px;color:var(--mute)}
+#pin{background:var(--bg);z-index:20}
+#pin.stuck{position:fixed;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));-webkit-transform:translateZ(0);transform:translateZ(0)}
+#pin.stuck>*{max-width:584px;margin-left:auto;margin-right:auto}
+#pin.stuck{border-bottom:1px solid var(--line);box-shadow:0 6px 14px -10px #0004}
+#pin .mnav{margin-top:0}
+#pin .card{margin:6px 0 4px}
+#pin .sub{margin:0}
+#pin.stuck .card div{padding:6px 10px 5px}
+#pin.stuck .card b{font-size:clamp(15px,4.2vw,19px)}
+
+</style>
+</head>
+<body>
+<main>
+<div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
+<h1>メモ管理</h1>
+<div id="pinSpace"></div>
+<div id="pin">
+<div class="mnav"><button id="prevM" type="button" aria-label="前の月">‹</button><b id="ym"></b><span><button id="toNow" type="button">今月へ</button><button id="nextM" type="button" aria-label="次の月">›</button></span></div>
+<div class="card">
+  <div><span>収入</span><b id="tIn">¥0</b></div>
+  <div><span>支出</span><b id="tOut">¥0</b></div>
+  <div class="bal" id="balBox"><span>残額</span><b id="tBal">¥0</b></div>
+</div>
+<p class="sub"><span id="count">0/0 済み</span>　未払い <b id="tLeft">¥0</b></p>
+</div>
+
+<h2>収入</h2>
+<hr>
+<ul id="inc"></ul>
+<form class="addf" id="incForm">
+  <label for="incName" class="plus" aria-hidden="true">＋</label>
+  <input id="incName" placeholder="収入を追加（例：給料）" autocomplete="off" enterkeyhint="done" aria-label="新しい収入">
+  <button class="btn" type="submit">追加</button>
+</form>
+
+<h2>支払い</h2>
+<p class="note" id="status"></p>
+<hr>
+<ul id="open"></ul>
+<p id="empty" hidden>項目がありません。<button class="btn" id="seed" type="button">基本の9項目を入れる</button></p>
+<form class="addf" id="addForm" style="padding-left:36px">
+  <label for="newName" class="plus" aria-hidden="true">＋</label>
+  <input id="newName" placeholder="追加する項目を入力" autocomplete="off" enterkeyhint="done" aria-label="新しい項目">
+  <button class="btn" id="addGo" type="submit">追加</button>
+</form>
+<hr>
+<div id="doneHead"><span id="doneLabel">完了 0件</span></div>
+<ul id="done"></ul>
+
+<h2 id="mnoteH">この月のメモ</h2>
+<input id="mnote" placeholder="例：ボーナス月、車検あり など" autocomplete="off" aria-label="この月のメモ">
+
+<h2>月ごとの記録</h2>
+<ul id="hist"></ul>
+<p id="histEmpty" hidden>金額を入れた月がここに並びます。</p>
+
+<h2>メモ（全体）</h2>
+<textarea id="memo" aria-label="メモ" placeholder="引き落とし日、口座、支払い方法など"></textarea>
+<p class="note" id="saved"></p>
+
+<details id="bkBox">
+  <summary>データの引き継ぎ（機種変更・バックアップ）</summary>
+  <div class="bk">
+    <p>データはこのiPhoneの中だけに保存され、外部に送信されることはありません。機種変更のときは、ここで引き継ぎコードかファイルを使って移してください。</p>
+    <h3>移す元の端末で</h3>
+    <div class="row">
+      <button class="btn" id="copyLink" type="button">引き継ぎコードをコピー</button>
+      <button class="btn ghost" id="saveFile" type="button">ファイルに保存</button>
+    </div>
+    <p style="margin-top:8px">コードをメモなどに貼って、移す先の端末の下の欄に貼り付けて読み込みます。</p>
+    <h3>移す先の端末で</h3>
+    <textarea id="code" placeholder="引き継ぎコード（またはWeb版の引き継ぎリンク）をここに貼り付け" aria-label="引き継ぎコード"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="loadCode" type="button">貼り付けたデータを読み込む</button>
+      <button class="btn ghost" id="loadFile" type="button">ファイルから読み込む</button>
+      <input type="file" id="file" accept=".json,application/json,text/plain">
+    </div>
+    <p class="note" id="bkMsg"></p>
+  </div>
+</details>
+</main>
+
+<div id="toast"><span id="toastMsg"></span><button class="btn" id="undo" type="button">元に戻す</button></div>
+<dialog id="dlg"><p id="dlgText"></p>
+  <div class="row"><button class="btn" id="dlgOk" type="button">はい</button><button class="btn ghost" id="dlgNo" type="button">やめる</button></div></dialog>
+
+<script>
+{
+const DEFAULTS=["家賃+駐車場","通信費（ネット+スマホ）","車保険","国保","サブスク","法テラス","電気","ガス","水道"];
+const LS="pay-memo-v1";
+const $=id=>document.getElementById(id);
+const openL=$("open"),doneL=$("done"),incL=$("inc"),memo=$("memo");
+const now=new Date();
+const p2=n=>String(n).padStart(2,"0");
+const ymOf=d=>d.getFullYear()+"-"+p2(d.getMonth()+1);
+const TODAY=ymOf(now);
+const ymLabel=ym=>{const [y,m]=ym.split("-");return y+"年"+Number(m)+"月"};
+const shift=(ym,k)=>{const [y,m]=ym.split("-").map(Number);return ymOf(new Date(y,m-1+k,1))};
+let months={},cur=TODAY,items=[],incomes=[],lastEdit=0;
+const rows=new Map(),irows=new Map();
+const yen=n=>(n<0?"-¥":"¥")+Math.abs(Math.round(n)).toLocaleString("ja-JP");
+const fmt=a=>a!=null?a.toLocaleString("ja-JP"):"";
+function stampEdit(t){if(t&&t>lastEdit){lastEdit=t;const d=new Date(t);$("edited").textContent="編集："+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+p2(d.getMinutes())}}
+function status(t){$("status").textContent=t}
+
+/* ---- data ---- */
+const num=v=>typeof v==="number"&&isFinite(v)?Math.round(v):null;
+const defItems=()=>DEFAULTS.map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1}));
+const defInc=()=>[{id:"in1",name:"給料",amount:null}];
+function cleanMonth(x){
+  x=x||{};
+  const it=Array.isArray(x.items)?x.items.filter(v=>v&&typeof v.name==="string").map((v,i)=>({id:String(v.id||("r"+i)).slice(0,40),name:v.name.slice(0,100),done:!!v.done,amount:num(v.amount),order:num(v.order)??i+1})):defItems();
+  const inc=Array.isArray(x.incomes)?x.incomes.filter(v=>v&&typeof v.name==="string").map((v,i)=>({id:String(v.id||("n"+i)).slice(0,40),name:v.name.slice(0,100),amount:num(v.amount)})):defInc();
+  return {items:it,incomes:inc,note:typeof x.note==="string"?x.note.slice(0,500):""};
+}
+function clean(s){
+  if(!s||typeof s!=="object")return null;
+  const out={months:{},memo:typeof s.memo==="string"?s.memo:"",at:num(s.at)||0};
+  if(s.months&&typeof s.months==="object"){
+    for(const k of Object.keys(s.months))if(/^\d{4}-\d{2}$/.test(k))out.months[k]=cleanMonth(s.months[k]);
+  }else if(Array.isArray(s.items)){ // older format: one list -> this month
+    out.months[TODAY]=cleanMonth(s);
+  }else return null;
+  return out;
+}
+function snapshot(){sync();return {v:3,months,memo:memo.value,at:lastEdit}}
+function sync(){if(months[cur]){months[cur].items=items;months[cur].incomes=incomes}}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(snapshot()))}catch(e){status("この端末に保存できませんでした（プライベートブラウズ中かもしれません）")}}
+function save(){stampEdit(Date.now());persist()}
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function ensure(ym){
+  if(months[ym])return;
+  const keys=Object.keys(months).sort();
+  const before=months[keys.filter(k=>k<ym).pop()],src=before||months[keys.find(k=>k>ym)];
+  // carry amounts forward from the previous month; a past month only gets the names
+  months[ym]=src?{
+    items:src.items.map(x=>({...x,done:false,amount:before?x.amount:null})),
+    incomes:src.incomes.map(x=>({...x,amount:before?x.amount:null})),
+    note:""
+  }:{items:defItems(),incomes:defInc(),note:""};
+}
+function used(m){return m.items.some(x=>x.done||x.amount!=null)||m.incomes.some(x=>x.amount!=null)||m.note}
+function go(ym){
+  sync();cur=ym;ensure(ym);
+  items=months[ym].items;incomes=months[ym].incomes;
+  for(const li of rows.values())li.remove();rows.clear();
+  for(const li of irows.values())li.remove();irows.clear();
+  $("ym").textContent=ymLabel(ym);
+  $("month").textContent=ym===TODAY?"今月":ym<TODAY?"過去の月":"先の月";
+  $("toNow").hidden=ym===TODAY;
+  $("mnote").value=months[ym].note||"";
+  $("mnoteH").textContent=ymLabel(ym)+"のメモ";
+  paint();
+}
+function apply(d){months=d.months;memo.value=d.memo;if(d.at)stampEdit(d.at);cur=null;go(TODAY)}
+const find=id=>items.find(x=>x.id===id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---- payment rows ---- */
+function makeRow(it){
+  const li=document.createElement("li");
+  li.innerHTML='<button class="hd" type="button" aria-label="ドラッグで並べ替え"><span></span></button><button class="ck" type="button"><span></span></button><input class="nm" aria-label="項目名"><input class="am" inputmode="numeric" placeholder="金額" aria-label="金額"><button class="del" type="button" aria-label="削除">×</button>';
+  const [hd,ck,nm,am,del]=li.children;
+  li.dataset.id=it.id;
+  const me=()=>find(li.dataset.id);
+  ck.onclick=()=>{const x=me();x.done=!x.done;save();paint()};
+  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;save()};
+  nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
+  am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
+  am.oninput=()=>{const x=me(),d=am.value.replace(/[^\d]/g,"");x.amount=d?Number(d):null;sums()};
+  am.onblur=()=>{const x=me();if(!x)return;am.value=fmt(x.amount);save();sums()};
+  am.onkeydown=e=>{if(e.key==="Enter")am.blur()};
+  del.onclick=()=>remove(li.dataset.id);
+  hd.addEventListener("pointerdown",e=>startDrag(e,li));
+  hd.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();nudge(li,e.key==="ArrowUp"?-1:1);hd.focus()}};
+  return li;
+}
+function place(ul,arr,map,make){
+  let prev=null;
+  arr.forEach(it=>{
+    let li=map.get(it.id);if(!li){li=make(it);map.set(it.id,li)}
+    const nm=li.querySelector(".nm"),am=li.querySelector(".am"),ck=li.querySelector(".ck");
+    if(ck)ck.setAttribute("aria-label",it.done?"未払いに戻す":"支払済にする");
+    if(document.activeElement!==nm)nm.value=it.name;
+    if(document.activeElement!==am)am.value=fmt(it.amount);
+    const want=prev?prev.nextElementSibling:ul.firstElementChild;
+    if(want!==li)ul.insertBefore(li,prev?prev.nextSibling:ul.firstChild);
+    prev=li;
+  });
+}
+function makeInc(it){
+  const li=document.createElement("li");li.className="inc";
+  li.innerHTML='<input class="nm" aria-label="収入の名前"><input class="am" inputmode="numeric" placeholder="金額" aria-label="収入の金額"><button class="del" type="button" aria-label="削除">×</button>';
+  const [nm,am,del]=li.children;li.dataset.id=it.id;
+  const me=()=>incomes.find(x=>x.id===li.dataset.id);
+  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;save()};
+  nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
+  am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
+  am.oninput=()=>{const x=me(),d=am.value.replace(/[^\d]/g,"");x.amount=d?Number(d):null;sums()};
+  am.onblur=()=>{const x=me();if(!x)return;am.value=fmt(x.amount);save();sums()};
+  am.onkeydown=e=>{if(e.key==="Enter")am.blur()};
+  del.onclick=()=>removeInc(li.dataset.id);
+  return li;
+}
+function paint(){
+  const by=(a,b)=>(a.order??0)-(b.order??0);
+  const o=items.filter(x=>!x.done).sort(by),d=items.filter(x=>x.done).sort(by);
+  place(openL,o,rows,makeRow);place(doneL,d,rows,makeRow);place(incL,incomes,irows,makeInc);
+  const ids=new Set(items.map(x=>x.id));for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
+  const iids=new Set(incomes.map(x=>x.id));for(const [id,li] of irows)if(!iids.has(id)){li.remove();irows.delete(id)}
+  $("empty").hidden=items.length>0;
+  $("doneLabel").textContent="完了 "+d.length+"件";
+  sums();
+}
+const tot=m=>{const out=m.items.reduce((s,x)=>s+(x.amount||0),0),inc=m.incomes.reduce((s,x)=>s+(x.amount||0),0),paid=m.items.filter(x=>x.done).reduce((s,x)=>s+(x.amount||0),0);return {out,inc,paid,bal:inc-out}};
+function sums(){
+  sync();
+  const t=tot(months[cur]),dn=items.filter(x=>x.done).length;
+  $("count").textContent=dn+"/"+items.length+" 済み";
+  $("tIn").textContent=yen(t.inc);$("tOut").textContent=yen(t.out);$("tBal").textContent=yen(t.bal);$("tLeft").textContent=yen(t.out-t.paid);
+  $("balBox").classList.toggle("neg",t.bal<0);
+  hist();
+}
+function hist(){
+  const keys=Object.keys(months).filter(k=>k===cur||used(months[k])).sort().reverse();
+  const ts=keys.map(k=>({k,...tot(months[k])}));
+  const max=Math.max(1,...ts.map(t=>Math.max(t.inc,t.out)));
+  const ul=$("hist");ul.textContent="";
+  ts.forEach(t=>{
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.type="button";if(t.k===cur)b.className="cur";
+    const m=document.createElement("span");m.className="m";m.textContent=ymLabel(t.k).replace(/^\d+年/,t.k.slice(2,4)+"年");
+    const bar=document.createElement("span");bar.className="bar";const i=document.createElement("i");
+    i.style.width=Math.min(100,Math.abs(t.bal)/max*100)+"%";if(t.bal<0)i.className="neg";bar.appendChild(i);
+    const v=document.createElement("span");v.className="v";v.textContent=yen(t.bal);
+    const sub=document.createElement("span");sub.className="s";sub.textContent="収入 "+yen(t.inc)+"　支出 "+yen(t.out);
+    b.append(m,bar,v,sub);b.onclick=()=>{go(t.k);scrollTo({top:0,behavior:"smooth"})};
+    li.appendChild(b);ul.appendChild(li);
+  });
+  $("histEmpty").hidden=ts.some(t=>used(months[t.k]));
+}
+
+/* ---- month nav ---- */
+$("prevM").onclick=()=>go(shift(cur,-1));
+$("nextM").onclick=()=>go(shift(cur,1));
+$("toNow").onclick=()=>go(TODAY);
+let nt;
+$("mnote").oninput=()=>{months[cur].note=$("mnote").value;clearTimeout(nt);nt=setTimeout(()=>{save();hist()},600)};
+
+/* ---- reorder ---- */
+function saveOrder(){[...openL.children].forEach((li,i)=>{const x=find(li.dataset.id);if(x)x.order=i+1});save()}
+function nudge(li,dir){const sib=dir<0?li.previousElementSibling:li.nextElementSibling;if(!sib)return;dir<0?openL.insertBefore(li,sib):openL.insertBefore(sib,li);saveOrder()}
+let drag=null;
+function startDrag(e,li){
+  if(li.parentNode!==openL)return;
+  e.preventDefault();drag={startY:e.clientY};li.classList.add("drag");
+  try{e.target.setPointerCapture(e.pointerId)}catch(_){}
+  const move=ev=>{
+    const y=ev.clientY,prev=li.previousElementSibling,next=li.nextElementSibling;
+    if(prev){const r=prev.getBoundingClientRect();if(y<r.top+r.height/2){openL.insertBefore(li,prev);drag.startY-=r.height}}
+    if(next){const r=next.getBoundingClientRect();if(y>r.top+r.height/2){openL.insertBefore(next,li);drag.startY+=r.height}}
+    li.style.transform="translateY("+(y-drag.startY)+"px)";
+  };
+  const up=()=>{li.classList.remove("drag");li.style.transform="";removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);drag=null;saveOrder()};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+}
+
+/* ---- add / delete ---- */
+function imeSafe(inp){let c=false;inp.addEventListener("compositionstart",()=>c=true);inp.addEventListener("compositionend",()=>c=false);inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||c||e.keyCode===229))e.preventDefault()},true)}
+imeSafe($("newName"));imeSafe($("incName"));imeSafe($("mnote"));
+$("addForm").onsubmit=e=>{
+  e.preventDefault();const v=$("newName").value.trim();if(!v){$("newName").focus();return}
+  const order=items.reduce((m,x)=>Math.max(m,x.order??0),0)+1;
+  items.push({id:uid(),name:v,done:false,amount:null,order});save();paint();$("newName").value="";
+};
+$("incForm").onsubmit=e=>{
+  e.preventDefault();const v=$("incName").value.trim();if(!v){$("incName").focus();return}
+  incomes.push({id:uid(),name:v,amount:null});save();paint();$("incName").value="";
+  const li=irows.get(incomes[incomes.length-1].id);li&&li.querySelector(".am").focus();
+};
+$("seed").onclick=()=>{DEFAULTS.forEach((n,i)=>{if(!find("d"+(i+1)))items.push({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1})});save();paint()};
+let last=null,tt;
+function toast(msg,undoable){$("toastMsg").textContent=msg;$("undo").hidden=!undoable;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+function remove(id){const it=find(id);if(!it)return;last={kind:"item",v:{...it},ym:cur};items=items.filter(x=>x.id!==id);save();paint();toast("「"+it.name+"」を削除しました",true)}
+function removeInc(id){const i=incomes.findIndex(x=>x.id===id);if(i<0)return;const it=incomes[i];last={kind:"inc",v:{...it},i,ym:cur};incomes.splice(i,1);save();paint();toast("「"+it.name+"」を削除しました",true)}
+$("undo").onclick=()=>{
+  if(last){if(last.ym!==cur)go(last.ym);if(last.kind==="item")items.push(last.v);else incomes.splice(last.i,0,last.v);last=null;save();paint()}
+  $("toast").classList.remove("on");
+};
+
+/* ---- dialog ---- */
+let onOk=null;
+function ask(text,fn){$("dlgText").textContent=text;onOk=fn;try{$("dlg").showModal()}catch(e){fn()}}
+$("dlgNo").onclick=()=>$("dlg").close();
+$("dlgOk").onclick=()=>{$("dlg").close();const f=onOk;onOk=null;f&&f()};
+
+/* ---- memo ---- */
+let mt;
+memo.oninput=()=>{$("saved").textContent="入力中…";clearTimeout(mt);mt=setTimeout(()=>{save();$("saved").textContent="保存しました"},600)};
+
+/* ---- backup ---- */
+function enc(obj){const b=new TextEncoder().encode(JSON.stringify(obj));let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(str){
+  str=str.trim();const m=str.match(/#import=([A-Za-z0-9_\-]+)/);if(m)str=m[1];
+  if(str.startsWith("{"))return JSON.parse(str);
+  str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";
+  const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(u));
+}
+function bk(t){$("bkMsg").textContent=t}
+function linkText(){return enc(snapshot())}
+$("copyLink").onclick=async()=>{
+  const t=linkText();
+  try{await navigator.clipboard.writeText(t);bk("コピーしました。移す先の端末で、下の欄に貼り付けて読み込んでください。")}
+  catch(e){$("code").value=t;$("code").select();bk("自動でコピーできなかったので、上の欄の文字を長押しでコピーしてください。")}
+};
+$("saveFile").onclick=async()=>{
+  const d=new Date(),name="memo-kanri-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".json";
+  const body=JSON.stringify(snapshot(),null,1),P=window.Capacitor&&window.Capacitor.Plugins;
+  if(P&&P.Filesystem&&P.Share){
+    try{
+      const r=await P.Filesystem.writeFile({path:name,data:body,directory:"CACHE",encoding:"utf8"});
+      await P.Share.share({title:name,files:[r.uri]});
+      bk("「"+name+"」を書き出しました。「ファイルに保存」を選ぶと「ファイル」アプリに残せます。");
+    }catch(e){if(!/cancel/i.test(String(e&&e.message)))bk("書き出せませんでした。引き継ぎコードを使ってください。")}
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);bk("「"+name+"」を保存しました。");
+};
+function importData(raw,src){
+  let d;try{d=clean(typeof raw==="string"?dec(raw):raw)}catch(e){d=null}
+  if(!d||!Object.keys(d.months).length){bk("読み込めませんでした。コピーした文字が途中で切れていないか確認してください。");return}
+  const n=Object.keys(d.months).filter(k=>used(d.months[k])).length;
+  ask(src+"データ（"+Math.max(n,1)+"か月分）で、今の内容を置き換えますか？",()=>{apply(d);save();bk("読み込みました。");$("code").value="";toast("データを読み込みました",false)});
+}
+$("loadCode").onclick=()=>{const v=$("code").value;if(!v.trim()){bk("引き継ぎコードを貼り付けてください。");return}importData(v,"貼り付けた")};
+$("loadFile").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{importData(await f.text(),"ファイルの")}catch(e){bk("ファイルを読めませんでした。")}$("file").value=""};
+
+/* ---- sticky header shadow ---- */
+const pin=$("pin"),space=$("pinSpace");
+let pinTop=0;
+const measure=()=>{if(!pin.classList.contains("stuck"))pinTop=space.getBoundingClientRect().top+(window.scrollY||0)};
+const onScroll=()=>{
+  const y=window.scrollY||document.documentElement.scrollTop||0,on=y>pinTop;
+  if(on!==pin.classList.contains("stuck")){space.style.height=on?pin.offsetHeight+"px":"0px";pin.classList.toggle("stuck",on)}
+};
+addEventListener("scroll",onScroll,{passive:true});
+addEventListener("resize",()=>{measure();onScroll()});
+measure();onScroll();setTimeout(()=>{measure();onScroll()},800);
+
+/* ---- boot ---- */
+const s=clean(load());
+if(s){apply(s);persist()}
+else{months={};memo.value="";cur=null;go(TODAY);persist()}
+if(location.hash.startsWith("#import=")){
+  const h=location.hash;history.replaceState(null,"",location.pathname);
+  $("bkBox").open=true;setTimeout(()=>importData(h,"引き継ぎリンクの"),300);
+}
+}
+</script>
+</body>
+</html>

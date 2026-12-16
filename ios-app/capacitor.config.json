@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.tomu001.memokanri",
+  "appName": "メモ管理",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#fff4dc"
+  }
+}

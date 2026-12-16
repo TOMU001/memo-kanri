@@ -1,0 +1,46 @@
+# Codemagic（クラウドのMac）で iPhoneアプリを作り、App Store Connect に送る設定です。
+# 使い方は ios-app/README.md を見てください。
+workflows:
+  ios-release:
+    name: iPhoneアプリをApp Store Connectへ
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: ios-app
+    integrations:
+      # Codemagic の「Integrations」で付けた App Store Connect APIキーの名前
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: io.github.tomu001.memokanri
+      node: 24
+      xcode: latest
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'ios-v*'
+    scripts:
+      - name: 部品をインストール
+        script: npm ci
+      - name: アプリの中身をiOSプロジェクトにコピー
+        script: npx cap sync ios
+      - name: 署名の設定
+        script: xcode-project use-profiles
+      - name: ビルド番号を上げる
+        script: |
+          cd ios/App
+          agvtool new-version -all $((BUILD_NUMBER + 1))
+      - name: アプリ（.ipa）を作る
+        script: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
