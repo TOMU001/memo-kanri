@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#fff4dc">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
-<meta name="claude:search" content="メモ管理は、スマホで使う毎月の支払いチェックリストとメモ帳。クリーム色の紙のような画面で、項目にチェックを付けると取り消し線付きで下に移り、ハンドルをドラッグして並べ替えられる。金額を入れると合計と残りが出て、下のメモ欄は自動保存。買い物リストやToDoアプリに近い見た目。">
+<meta name="claude:search" content="メモ管理は、スマホで使う毎月の収入と支払いのチェックリスト兼メモ帳。収入と支払いの金額を入れると残額が出て、支払った項目にチェックを付けると取り消し線付きで下に移る。引き継ぎリンクやファイルで別の端末にデータを移せる。家計簿やToDoアプリに近い見た目。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -72,22 +72,55 @@ dialog::backdrop{background:#0008}
 dialog p{margin:0 0 16px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:360px){.am{width:64px}.del{width:30px}}
+.card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.card div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px}
+.card span{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.card b{display:block;font-size:clamp(16px,4.6vw,22px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bal{background:var(--acc);border-color:var(--acc);color:#fff}
+.card .bal span{color:#fff;opacity:.9}
+.card .bal.neg{background:#e0566f;border-color:#e0566f}
+.sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.sub b{color:var(--ink)}
+#inc li{padding-left:36px}
+.inc .am{color:var(--ink)}
+.addf{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:36px;margin-bottom:8px}
+.addf input{flex:1;border:0;border-bottom:2px solid var(--line);background:none;padding:10px 4px;font-size:16px;outline:none}
+.addf input:focus{border-bottom-color:var(--acc)}
+details{margin-top:28px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.bk{padding:0 16px 16px}
+.bk p{font-size:14px;margin:0 0 10px;color:var(--mute)}
+.bk h3{font-size:14px;margin:16px 0 8px}
+#code{min-height:90px;font-size:13px;line-height:1.4;font-family:ui-monospace,monospace;word-break:break-all}
+#file{display:none}
 </style>
 </head>
 <body>
 <main>
 <div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
 <h1>メモ管理</h1>
-<div class="sums">
-  <span id="count">0/0 済み</span>
-  <span>合計<b id="total">¥0</b></span>
-  <span class="left">残り<b id="left">¥0</b></span>
+<div class="card">
+  <div><span>収入</span><b id="tIn">¥0</b></div>
+  <div><span>支出</span><b id="tOut">¥0</b></div>
+  <div class="bal" id="balBox"><span>残額</span><b id="tBal">¥0</b></div>
 </div>
+<p class="sub"><span id="count">0/0 済み</span>　未払い <b id="tLeft">¥0</b></p>
+
+<h2>収入</h2>
+<hr>
+<ul id="inc"></ul>
+<form class="addf" id="incForm">
+  <label for="incName" class="plus" aria-hidden="true">＋</label>
+  <input id="incName" placeholder="収入を追加（例：給料）" autocomplete="off" enterkeyhint="done" aria-label="新しい収入">
+  <button class="btn" type="submit">追加</button>
+</form>
+
+<h2>支払い</h2>
 <p class="note" id="status"></p>
 <hr>
 <ul id="open"></ul>
 <p id="empty" hidden>項目がありません。<button class="btn" id="seed" type="button">基本の9項目を入れる</button></p>
-<form id="addForm">
+<form class="addf" id="addForm" style="padding-left:36px">
   <label for="newName" class="plus" aria-hidden="true">＋</label>
   <input id="newName" placeholder="追加する項目を入力" autocomplete="off" enterkeyhint="done" aria-label="新しい項目">
   <button class="btn" id="addGo" type="submit">追加</button>
@@ -99,10 +132,31 @@ dialog p{margin:0 0 16px}
 <h2>メモ</h2>
 <textarea id="memo" aria-label="メモ" placeholder="引き落とし日、口座、支払い方法など"></textarea>
 <p class="note" id="saved"></p>
+
+<details id="bkBox">
+  <summary>データの引き継ぎ（機種変更・バックアップ）</summary>
+  <div class="bk">
+    <p>データはこの端末のブラウザの中だけに保存されています。Safariとホーム画面のアイコンでも保存場所が別になるので、移すときはここを使ってください。</p>
+    <h3>移す元の端末で</h3>
+    <div class="row">
+      <button class="btn" id="copyLink" type="button">引き継ぎリンクをコピー</button>
+      <button class="btn ghost" id="saveFile" type="button">ファイルに保存</button>
+    </div>
+    <p style="margin-top:8px">リンクをLINEやメモに貼って、移す先の端末で開くとそのまま読み込めます。</p>
+    <h3>移す先の端末で</h3>
+    <textarea id="code" placeholder="引き継ぎリンクやコードをここに貼り付け" aria-label="引き継ぎコード"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="loadCode" type="button">貼り付けたデータを読み込む</button>
+      <button class="btn ghost" id="loadFile" type="button">ファイルから読み込む</button>
+      <input type="file" id="file" accept=".json,application/json,text/plain">
+    </div>
+    <p class="note" id="bkMsg"></p>
+  </div>
+</details>
 </main>
 
 <div id="toast"><span id="toastMsg"></span><button class="btn" id="undo" type="button">元に戻す</button></div>
-<dialog id="dlg"><p>すべてのチェックを外して、新しい月を始めますか？金額とメモはそのまま残ります。</p>
+<dialog id="dlg"><p id="dlgText"></p>
   <div class="row"><button class="btn" id="dlgOk" type="button">はい</button><button class="btn ghost" id="dlgNo" type="button">やめる</button></div></dialog>
 
 <script>
@@ -110,67 +164,57 @@ dialog p{margin:0 0 16px}
 const DEFAULTS=["家賃+駐車場","通信費（ネット+スマホ）","車保険","国保","サブスク","法テラス","電気","ガス","水道"];
 const LS="pay-memo-v1";
 const $=id=>document.getElementById(id);
-const openL=$("open"),doneL=$("done"),memo=$("memo");
-let items=[],db=null,mode="local",lastEdit=0;
-const rows=new Map();
-const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const openL=$("open"),doneL=$("done"),incL=$("inc"),memo=$("memo");
+let items=[],incomes=[],lastEdit=0;
+const rows=new Map(),irows=new Map();
+const yen=n=>(n<0?"-¥":"¥")+Math.abs(Math.round(n)).toLocaleString("ja-JP");
+const fmt=a=>a!=null?a.toLocaleString("ja-JP"):"";
 const p2=n=>String(n).padStart(2,"0");
 const now=new Date();
 $("month").textContent=(now.getMonth()+1)+"月の支払い";
 function stampEdit(t){if(t&&t>lastEdit){lastEdit=t;const d=new Date(t);$("edited").textContent="編集："+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+p2(d.getMinutes())}}
+function status(t){$("status").textContent=t}
 
 /* storage */
-const local={
-  load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}},
-  save(){try{localStorage.setItem(LS,JSON.stringify({items,memo:memo.value}))}catch(e){}}
-};
-const queues=new Map();
-function write(key,fn){
-  const p=(queues.get(key)||Promise.resolve()).then(fn).catch(e=>{
-    const c=e&&e.code||"error";
-    if(mode==="db"&&c!=="unavailable"&&c!=="resource_exhausted"){mode="local";local.save();status("クラウドに保存できないため、この端末に保存しています。")}
-    else status("保存できませんでした（"+c+"）");
-  });
-  queues.set(key,p);return p;
+function snapshot(){return {v:2,items,incomes,memo:memo.value,at:lastEdit}}
+function save(){stampEdit(Date.now());try{localStorage.setItem(LS,JSON.stringify(snapshot()))}catch(e){status("この端末に保存できませんでした（プライベートブラウズ中かもしれません）")}}
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+const num=v=>typeof v==="number"&&isFinite(v)?Math.round(v):null;
+function clean(s){
+  if(!s||!Array.isArray(s.items))return null;
+  const it=s.items.filter(x=>x&&typeof x.name==="string").map((x,i)=>({id:String(x.id||("r"+i)).slice(0,40),name:x.name.slice(0,100),done:!!x.done,amount:num(x.amount),order:num(x.order)??i+1}));
+  const inc=Array.isArray(s.incomes)?s.incomes.filter(x=>x&&typeof x.name==="string").map((x,i)=>({id:String(x.id||("n"+i)).slice(0,40),name:x.name.slice(0,100),amount:num(x.amount)})):[{id:"in1",name:"給料",amount:null}];
+  return {items:it,incomes:inc,memo:typeof s.memo==="string"?s.memo:"",at:num(s.at)||0};
 }
-function saveItem(it){
-  it.at=Date.now();stampEdit(it.at);
-  if(mode==="db"){const {id,...body}=it;write("i"+id,()=>db.doc("items/"+id).set(body))}
-  else local.save();
-}
-function removeItem(id){
-  stampEdit(Date.now());
-  if(mode==="db")write("i"+id,()=>db.doc("items/"+id).delete());else local.save();
-}
-function status(t){$("status").textContent=t}
+function apply(d){items=d.items;incomes=d.incomes;memo.value=d.memo;if(d.at)stampEdit(d.at);paint()}
 const find=id=>items.find(x=>x.id===id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-/* rows */
+/* payment rows */
 function makeRow(it){
   const li=document.createElement("li");
   li.innerHTML='<button class="hd" type="button" aria-label="ドラッグで並べ替え"><span></span></button><button class="ck" type="button"><span></span></button><input class="nm" aria-label="項目名"><input class="am" inputmode="numeric" placeholder="金額" aria-label="金額"><button class="del" type="button" aria-label="削除">×</button>';
   const [hd,ck,nm,am,del]=li.children;
-  li.dataset.id=it.id;nm.id="nm-"+it.id;am.id="am-"+it.id;
+  li.dataset.id=it.id;
   const me=()=>find(li.dataset.id);
-  ck.onclick=()=>{const x=me();x.done=!x.done;saveItem(x);paint()};
-  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;saveItem(x)};
+  ck.onclick=()=>{const x=me();x.done=!x.done;save();paint()};
+  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;save()};
   nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
   am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
   am.oninput=()=>{const x=me(),d=am.value.replace(/[^\d]/g,"");x.amount=d?Number(d):null;sums()};
-  am.onblur=()=>{const x=me();am.value=fmt(x.amount);saveItem(x)};
+  am.onblur=()=>{am.value=fmt(me().amount);save()};
   am.onkeydown=e=>{if(e.key==="Enter")am.blur()};
   del.onclick=()=>remove(li.dataset.id);
   hd.addEventListener("pointerdown",e=>startDrag(e,li));
   hd.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();nudge(li,e.key==="ArrowUp"?-1:1);hd.focus()}};
   return li;
 }
-const fmt=a=>a!=null?a.toLocaleString("ja-JP"):"";
-function place(ul,arr){
+function place(ul,arr,map,make){
   let prev=null;
   arr.forEach(it=>{
-    let li=rows.get(it.id);if(!li){li=makeRow(it);rows.set(it.id,li)}
-    const [,ck,nm,am]=li.children;
-    ck.setAttribute("aria-label",it.done?"未払いに戻す":"支払済にする");
+    let li=map.get(it.id);if(!li){li=make(it);map.set(it.id,li)}
+    const nm=li.querySelector(".nm"),am=li.querySelector(".am"),ck=li.querySelector(".ck");
+    if(ck)ck.setAttribute("aria-label",it.done?"未払いに戻す":"支払済にする");
     if(document.activeElement!==nm)nm.value=it.name;
     if(document.activeElement!==am)am.value=fmt(it.amount);
     const want=prev?prev.nextElementSibling:ul.firstElementChild;
@@ -178,122 +222,127 @@ function place(ul,arr){
     prev=li;
   });
 }
+/* income rows */
+function makeInc(it){
+  const li=document.createElement("li");li.className="inc";
+  li.innerHTML='<input class="nm" aria-label="収入の名前"><input class="am" inputmode="numeric" placeholder="金額" aria-label="収入の金額"><button class="del" type="button" aria-label="削除">×</button>';
+  const [nm,am,del]=li.children;li.dataset.id=it.id;
+  const me=()=>incomes.find(x=>x.id===li.dataset.id);
+  nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;save()};
+  nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
+  am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
+  am.oninput=()=>{const x=me(),d=am.value.replace(/[^\d]/g,"");x.amount=d?Number(d):null;sums()};
+  am.onblur=()=>{am.value=fmt(me().amount);save()};
+  am.onkeydown=e=>{if(e.key==="Enter")am.blur()};
+  del.onclick=()=>removeInc(li.dataset.id);
+  return li;
+}
 function paint(){
   const by=(a,b)=>(a.order??0)-(b.order??0);
   const o=items.filter(x=>!x.done).sort(by),d=items.filter(x=>x.done).sort(by);
-  place(openL,o);place(doneL,d);
-  const ids=new Set(items.map(x=>x.id));
-  for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
+  place(openL,o,rows,makeRow);place(doneL,d,rows,makeRow);place(incL,incomes,irows,makeInc);
+  const ids=new Set(items.map(x=>x.id));for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
+  const iids=new Set(incomes.map(x=>x.id));for(const [id,li] of irows)if(!iids.has(id)){li.remove();irows.delete(id)}
   $("empty").hidden=items.length>0;
   $("doneLabel").textContent="完了 "+d.length+"件";
-  items.forEach(x=>stampEdit(x.at));
   sums();
 }
 function sums(){
-  const n=items.length,dn=items.filter(x=>x.done);
-  $("count").textContent=dn.length+"/"+n+" 済み";
-  const t=items.reduce((s,x)=>s+(x.amount||0),0),p=dn.reduce((s,x)=>s+(x.amount||0),0);
-  $("total").textContent=yen(t);$("left").textContent=yen(t-p);
+  const dn=items.filter(x=>x.done);
+  $("count").textContent=dn.length+"/"+items.length+" 済み";
+  const out=items.reduce((s,x)=>s+(x.amount||0),0),paid=dn.reduce((s,x)=>s+(x.amount||0),0),inc=incomes.reduce((s,x)=>s+(x.amount||0),0);
+  $("tIn").textContent=yen(inc);$("tOut").textContent=yen(out);$("tBal").textContent=yen(inc-out);$("tLeft").textContent=yen(out-paid);
+  $("balBox").classList.toggle("neg",inc-out<0);
 }
 
 /* reorder */
-function saveOrder(){
-  [...openL.children].forEach((li,i)=>{const x=find(li.dataset.id);if(x&&x.order!==i+1){x.order=i+1;saveItem(x)}});
-}
-function nudge(li,dir){
-  const sib=dir<0?li.previousElementSibling:li.nextElementSibling;if(!sib)return;
-  dir<0?openL.insertBefore(li,sib):openL.insertBefore(sib,li);saveOrder();
-}
+function saveOrder(){[...openL.children].forEach((li,i)=>{const x=find(li.dataset.id);if(x)x.order=i+1});save()}
+function nudge(li,dir){const sib=dir<0?li.previousElementSibling:li.nextElementSibling;if(!sib)return;dir<0?openL.insertBefore(li,sib):openL.insertBefore(sib,li);saveOrder()}
 let drag=null;
 function startDrag(e,li){
   if(li.parentNode!==openL)return;
-  e.preventDefault();
-  const r=li.getBoundingClientRect();
-  drag={li,startY:e.clientY,off:0};
-  li.classList.add("drag");
+  e.preventDefault();drag={startY:e.clientY};li.classList.add("drag");
   try{e.target.setPointerCapture(e.pointerId)}catch(_){}
   const move=ev=>{
-    const y=ev.clientY;
+    const y=ev.clientY,prev=li.previousElementSibling,next=li.nextElementSibling;
+    if(prev){const r=prev.getBoundingClientRect();if(y<r.top+r.height/2){openL.insertBefore(li,prev);drag.startY-=r.height}}
+    if(next){const r=next.getBoundingClientRect();if(y>r.top+r.height/2){openL.insertBefore(next,li);drag.startY+=r.height}}
     li.style.transform="translateY("+(y-drag.startY)+"px)";
-    const prev=li.previousElementSibling,next=li.nextElementSibling;
-    if(prev){const pr=prev.getBoundingClientRect();if(y<pr.top+pr.height/2){openL.insertBefore(li,prev);drag.startY-=pr.height;li.style.transform="translateY("+(y-drag.startY)+"px)"}}
-    if(next){const nr=next.getBoundingClientRect();if(y>nr.top+nr.height/2){openL.insertBefore(next,li);drag.startY+=nr.height;li.style.transform="translateY("+(y-drag.startY)+"px)"}}
   };
   const up=()=>{li.classList.remove("drag");li.style.transform="";removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);drag=null;saveOrder()};
   addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
 }
 
-/* actions */
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let composing=false;
-$("newName").addEventListener("compositionstart",()=>composing=true);
-$("newName").addEventListener("compositionend",()=>composing=false);
-$("newName").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||composing||e.keyCode===229))e.preventDefault()},true);
+/* add / delete */
+function imeSafe(inp){let c=false;inp.addEventListener("compositionstart",()=>c=true);inp.addEventListener("compositionend",()=>c=false);inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||c||e.keyCode===229))e.preventDefault()},true)}
+imeSafe($("newName"));imeSafe($("incName"));
 $("addForm").onsubmit=e=>{
   e.preventDefault();const v=$("newName").value.trim();if(!v){$("newName").focus();return}
   const order=items.reduce((m,x)=>Math.max(m,x.order??0),0)+1;
-  const it={id:uid(),name:v,done:false,amount:null,order};
-  items.push(it);saveItem(it);paint();$("newName").value="";$("newName").focus();
+  items.push({id:uid(),name:v,done:false,amount:null,order});save();paint();$("newName").value="";
 };
-$("seed").onclick=()=>{DEFAULTS.forEach((n,i)=>{if(!find("d"+(i+1))){const it={id:"d"+(i+1),name:n,done:false,amount:null,order:i+1};items.push(it);saveItem(it)}});paint()};
+$("incForm").onsubmit=e=>{
+  e.preventDefault();const v=$("incName").value.trim();if(!v){$("incName").focus();return}
+  incomes.push({id:uid(),name:v,amount:null});save();paint();$("incName").value="";
+  const li=irows.get(incomes[incomes.length-1].id);li&&li.querySelector(".am").focus();
+};
+$("seed").onclick=()=>{DEFAULTS.forEach((n,i)=>{if(!find("d"+(i+1)))items.push({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1})});save();paint()};
 let last=null,tt;
-function remove(id){
-  const it=find(id);if(!it)return;
-  last={...it};items=items.filter(x=>x.id!==id);removeItem(id);paint();
-  $("toastMsg").textContent="「"+it.name+"」を削除しました";
-  $("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000);
-}
-$("undo").onclick=()=>{if(last){items.push(last);saveItem(last);last=null;paint()}$("toast").classList.remove("on")};
-$("reset").onclick=()=>{try{$("dlg").showModal()}catch(e){doReset()}};
+function toast(msg,undoable){$("toastMsg").textContent=msg;$("undo").hidden=!undoable;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+function remove(id){const it=find(id);if(!it)return;last={kind:"item",v:{...it}};items=items.filter(x=>x.id!==id);save();paint();toast("「"+it.name+"」を削除しました",true)}
+function removeInc(id){const i=incomes.findIndex(x=>x.id===id);if(i<0)return;const it=incomes[i];last={kind:"inc",v:{...it},i};incomes.splice(i,1);save();paint();toast("「"+it.name+"」を削除しました",true)}
+$("undo").onclick=()=>{if(last){if(last.kind==="item")items.push(last.v);else incomes.splice(last.i,0,last.v);last=null;save();paint()}$("toast").classList.remove("on")};
+
+/* dialog */
+let onOk=null;
+function ask(text,fn){$("dlgText").textContent=text;onOk=fn;try{$("dlg").showModal()}catch(e){fn()}}
 $("dlgNo").onclick=()=>$("dlg").close();
-$("dlgOk").onclick=()=>{$("dlg").close();doReset()};
-function doReset(){items.forEach(x=>{if(x.done){x.done=false;saveItem(x)}});paint()}
+$("dlgOk").onclick=()=>{$("dlg").close();const f=onOk;onOk=null;f&&f()};
+$("reset").onclick=()=>ask("すべてのチェックを外して、新しい月を始めますか？金額・収入・メモはそのまま残ります。",()=>{items.forEach(x=>x.done=false);save();paint()});
 
 /* memo */
-let mt,lastMemo=null;
-memo.oninput=()=>{$("saved").textContent="入力中…";clearTimeout(mt);mt=setTimeout(saveMemo,700)};
-function saveMemo(){
-  const v=memo.value;if(v===lastMemo){$("saved").textContent="保存済み";return}
-  lastMemo=v;const t=Date.now();stampEdit(t);
-  const ok=()=>{$("saved").textContent="保存しました"};
-  if(mode==="db")write("memo",()=>db.doc("notes/main").set({text:v,updated:t})).then(ok);
-  else{local.save();ok()}
+let mt;
+memo.oninput=()=>{$("saved").textContent="入力中…";clearTimeout(mt);mt=setTimeout(()=>{save();$("saved").textContent="保存しました"},600)};
+
+/* backup */
+function enc(obj){const b=new TextEncoder().encode(JSON.stringify(obj));let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(str){
+  str=str.trim();const m=str.match(/#import=([A-Za-z0-9_\-]+)/);if(m)str=m[1];
+  if(str.startsWith("{"))return JSON.parse(str);
+  str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";
+  const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(u));
 }
+function bk(t){$("bkMsg").textContent=t}
+function linkText(){return location.origin+location.pathname+"#import="+enc(snapshot())}
+$("copyLink").onclick=async()=>{
+  const t=linkText();
+  try{await navigator.clipboard.writeText(t);bk("コピーしました。移す先の端末で、このリンクを開いてください。")}
+  catch(e){$("code").value=t;$("code").select();bk("自動でコピーできなかったので、上の欄の文字を長押しでコピーしてください。")}
+};
+$("saveFile").onclick=()=>{
+  const d=new Date(),name="memo-kanri-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".json";
+  const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,1)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);bk("「"+name+"」を保存しました（iPhoneは「ファイル」アプリのダウンロードに入ります）。");
+};
+function importData(raw,src){
+  let d;try{d=clean(typeof raw==="string"?dec(raw):raw)}catch(e){d=null}
+  if(!d){bk("読み込めませんでした。コピーした文字が途中で切れていないか確認してください。");return}
+  ask(src+"データ（支払い"+d.items.length+"件、収入"+d.incomes.length+"件）で、今の内容を置き換えますか？",()=>{apply(d);save();bk("読み込みました。");$("code").value="";toast("データを読み込みました",false)});
+}
+$("loadCode").onclick=()=>{const v=$("code").value;if(!v.trim()){bk("引き継ぎリンクかコードを貼り付けてください。");return}importData(v,"貼り付けた")};
+$("loadFile").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{importData(await f.text(),"ファイルの")}catch(e){bk("ファイルを読めませんでした。")}$("file").value=""};
 
 /* boot */
-function startLocal(){
-  if(mode==="db")return;
-  const s=local.load();
-  if(s&&Array.isArray(s.items)){items=s.items;memo.value=s.memo||""}
-  else{items=DEFAULTS.map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1}));local.save()}
-  lastMemo=memo.value;paint();
-  status("この端末のブラウザに保存しています。");
+const s=clean(load());
+if(s)apply(s);
+else{items=DEFAULTS.map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1}));incomes=[{id:"in1",name:"給料",amount:null}];paint();save()}
+if(location.hash.startsWith("#import=")){
+  const h=location.hash;history.replaceState(null,"",location.pathname);
+  $("bkBox").open=true;setTimeout(()=>importData(h,"引き継ぎリンクの"),300);
 }
-async function startDb(){
-  try{db=await (window.claude&&window.claude.use?window.claude.use("db"):null)}catch(e){db=null}
-  if(!db){startLocal();return}
-  mode="db";status("");
-  const timer=setTimeout(()=>status("データに接続できません。通信状況を確認してください。"),10000);
-  db.collection("items").onSnapshot(snap=>{
-    if(mode!=="db")return;
-    if(!snap.metadata.fromCache){clearTimeout(timer);status("")}
-    if(snap.empty&&snap.metadata.fromCache)return;
-    if(drag)return;
-    const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));
-    const a=document.activeElement;
-    if(a&&a.classList&&a.classList.contains("am")){const id=a.closest("li").dataset.id,cur=find(id),f=fresh.find(x=>x.id===id);if(cur&&f)f.amount=cur.amount}
-    items=fresh;paint();
-  },e=>{clearTimeout(timer);status("データを読めませんでした（"+e.code+"）")});
-  db.doc("notes/main").onSnapshot(s=>{
-    if(mode!=="db")return;
-    const d=s.exists?s.data():null,t=d?(d.text||""):"";
-    if(document.activeElement!==memo&&t!==memo.value)memo.value=t;
-    if(document.activeElement!==memo)lastMemo=t;
-    if(d)stampEdit(d.updated);
-  },()=>{});
-}
-const fb=setTimeout(()=>{if(mode!=="db")startLocal()},4000);
-startDb().then(()=>clearTimeout(fb));
 }
 </script>
 </body>
