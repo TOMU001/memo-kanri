@@ -2,11 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>メモ管理 アプリ版プレビュー</title>
-<meta name="claude:search" content="毎月の収入と支払いを管理するiPhoneアプリ「メモ管理」の確認用プレビュー。支払いごとに支払日を設定し、支払日の通知予約の内容を画面上で確かめられる。グリーンとネイビーの家計チェックリスト。">
 <meta name="theme-color" content="#f2f5f4">
 <style>
 :root{color-scheme:light dark;--bg:#f2f5f4;--ink:#15232d;--mute:#687a7f;--line:#dbe4e2;--acc:#13896f;--field:#ffffff;--ph:#b3c1bf;--hero:#15232d;--heroInk:#ffffff;--warn:#d9534f}
@@ -31,19 +30,12 @@ li.drag{box-shadow:0 6px 20px #0003;position:relative;z-index:2}
 .hd{width:36px;height:44px;flex:none;border:0;background:none;cursor:grab;touch-action:none;display:grid;place-items:center;padding:0;color:var(--ink)}
 .hd span,.hd span::after{display:block;width:16px;height:2.5px;background:currentColor;border-radius:2px}
 .hd span{position:relative;top:-3px}.hd span::after{content:"";position:relative;top:4px}
-#done .hd{visibility:hidden}
-.ck{width:40px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
-.ck span{width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center}
-#done .ck span{background:var(--mute);border-color:var(--mute)}
-#done .ck span::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
 input,textarea,button{font:inherit;color:inherit}
 .nm{flex:1;border:0;background:none;padding:10px 4px;font-size:16px;border-radius:6px}
-#done .nm{color:var(--mute);text-decoration:line-through}
 .am{width:72px;flex:none;border:0;border-bottom:1px solid transparent;background:none;padding:8px 4px;font-size:16px;text-align:right;color:var(--mute)}
 .am::placeholder{color:var(--ph)}
 .nm:focus,.am:focus{outline:none;background:var(--field)}
 .del{width:36px;height:44px;flex:none;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;opacity:.6}
-#done .am{text-decoration:line-through}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #addForm{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:36px;margin-bottom:8px}
 .plus{width:40px;flex:none;text-align:center;font-size:26px;line-height:1;font-weight:300;cursor:text}
@@ -51,10 +43,7 @@ input,textarea,button{font:inherit;color:inherit}
 #newName:focus{border-bottom-color:var(--acc)}
 .btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
-#doneHead{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
-#doneHead span{font-size:13px;color:var(--mute);font-weight:700}
 #reset{font-size:13px;min-height:36px;padding:0 12px}
-#done li{opacity:.9}
 h2{font-size:13px;color:var(--mute);margin:28px 0 8px;font-weight:700}
 textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:14px;font-size:16px;line-height:1.7;resize:vertical}
 textarea:focus{outline:none;border-color:var(--acc)}
@@ -124,14 +113,11 @@ h1::before{content:"";width:30px;height:30px;border-radius:9px;flex:none;backgro
 hr{display:none}
 h2{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:26px 2px 8px}
 h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc)}
-#inc,#open,#done{background:var(--field);border:1px solid var(--line);border-radius:18px;padding:4px 6px}
-#inc:empty,#done:empty{display:none}
+#inc,#open{background:var(--field);border:1px solid var(--line);border-radius:18px;padding:4px 6px}
+#inc:empty{display:none}
 li{background:var(--field);border-radius:0}
 li+li{border-top:1px solid var(--line)}
 li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transparent}
-.ck span{border-radius:50%;width:22px;height:22px;border-color:var(--mute)}
-#done .ck span{background:var(--acc);border-color:var(--acc)}
-#done .ck span::after{border-color:#fff}
 .btn{border-radius:999px}
 .card{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .card div{border-radius:16px}
@@ -147,7 +133,6 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 .day.set{color:var(--ink);font-weight:700}
 .day.soon{background:var(--acc);border-color:var(--acc);color:#fff}
 .day.late{background:var(--warn);border-color:var(--warn);color:#fff}
-#done .day{opacity:.5;background:none;color:var(--mute)}
 #notifBox[hidden]{display:none}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700}
 .sw input[type=checkbox]{width:48px;height:28px;-webkit-appearance:none;appearance:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
@@ -193,7 +178,7 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
   <div><span>支出</span><b id="tOut">¥0</b></div>
   <div class="bal" id="balBox"><span>残額</span><b id="tBal">¥0</b></div>
 </div>
-<p class="sub"><span id="count">0/0 済み</span>　未払い <b id="tLeft">¥0</b></p>
+<p class="sub">支払い <b id="count">0件</b></p>
 </div>
 
 <h2>収入</h2>
@@ -216,8 +201,6 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
   <button class="btn" id="addGo" type="submit">追加</button>
 </form>
 <hr>
-<div id="doneHead"><span id="doneLabel">完了 0件</span></div>
-<ul id="done"></ul>
 
 <h2 id="mnoteH">この月のメモ</h2>
 <input id="mnote" placeholder="例：ボーナス月、車検あり など" autocomplete="off" aria-label="この月のメモ">
@@ -238,7 +221,7 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
       <label>時刻 <select id="nTime"></select></label>
       <label><input type="checkbox" id="nPre"> 前日にも知らせる</label>
     </div>
-    <p style="margin-top:8px">支払いの「日付」を設定した項目について、支払日の朝にお知らせします。支払済にした項目はお知らせしません。</p>
+    <p style="margin-top:8px">支払いの「日付」を設定した項目について、支払日の朝にお知らせします。</p>
     <p class="note" id="nMsg"></p>
   </div>
 </details>
@@ -271,10 +254,10 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 
 <script>
 {
-const DEFAULTS=["家賃","電気","ガス","水道","通信費（ネット・スマホ）","保険","クレジットカード","サブスク"];
-const LS="pay-memo-preview";
+const DEFAULTS=["家賃","駐車場","ネット","スマホ","電気","ガス","水道","食費","日用品","お小遣い"];
+const LS="pay-memo-preview2";
 const $=id=>document.getElementById(id);
-const openL=$("open"),doneL=$("done"),incL=$("inc"),memo=$("memo");
+const openL=$("open"),incL=$("inc"),memo=$("memo");
 const now=new Date();
 const p2=n=>String(n).padStart(2,"0");
 const ymOf=d=>d.getFullYear()+"-"+p2(d.getMonth()+1);
@@ -345,13 +328,12 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---- payment rows ---- */
 function makeRow(it){
   const li=document.createElement("li");
-  li.innerHTML='<button class="hd" type="button" aria-label="ドラッグで並べ替え"><span></span></button><button class="ck" type="button"><span></span></button><input class="nm" aria-label="項目名"><select class="day" aria-label="支払日"></select><input class="am" inputmode="numeric" placeholder="金額" aria-label="金額"><button class="del" type="button" aria-label="削除">×</button>';
-  const [hd,ck,nm,dy,am,del]=li.children;
+  li.innerHTML='<button class="hd" type="button" aria-label="ドラッグで並べ替え"><span></span></button><input class="nm" aria-label="項目名"><select class="day" aria-label="支払日"></select><input class="am" inputmode="numeric" placeholder="金額" aria-label="金額"><button class="del" type="button" aria-label="削除">×</button>';
+  const [hd,nm,dy,am,del]=li.children;
   dy.innerHTML='<option value="">日付</option>'+Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'日</option>').join("");
   dy.onchange=()=>{const x=me();x.day=dy.value?Number(dy.value):null;save();paint()};
   li.dataset.id=it.id;
   const me=()=>find(li.dataset.id);
-  ck.onclick=()=>{const x=me();x.done=!x.done;save();paint()};
   nm.onchange=()=>{const x=me(),v=nm.value.trim();if(!v){nm.value=x.name;return}x.name=v;save()};
   nm.onkeydown=e=>{if(e.key==="Enter")nm.blur()};
   am.onfocus=()=>{const x=me();am.value=x.amount!=null?String(x.amount):""};
@@ -367,8 +349,7 @@ function place(ul,arr,map,make){
   let prev=null;
   arr.forEach(it=>{
     let li=map.get(it.id);if(!li){li=make(it);map.set(it.id,li)}
-    const nm=li.querySelector(".nm"),am=li.querySelector(".am"),ck=li.querySelector(".ck");
-    if(ck)ck.setAttribute("aria-label",it.done?"未払いに戻す":"支払済にする");
+    const nm=li.querySelector(".nm"),am=li.querySelector(".am");
     const dy=li.querySelector(".day");if(dy)paintDay(dy,it);
     if(document.activeElement!==nm)nm.value=it.name;
     if(document.activeElement!==am)am.value=fmt(it.amount);
@@ -380,7 +361,7 @@ function place(ul,arr,map,make){
 function lastDay(ym){const [y,m]=ym.split("-").map(Number);return new Date(y,m,0).getDate()}
 function paintDay(dy,it){
   dy.value=it.day!=null?String(it.day):"";
-  const left=it.day!=null&&cur===TODAY&&!it.done?Math.min(it.day,lastDay(cur))-now.getDate():null;
+  const left=it.day!=null&&cur===TODAY?Math.min(it.day,lastDay(cur))-now.getDate():null;
   dy.classList.toggle("set",it.day!=null);
   dy.classList.toggle("late",left!=null&&left<0);
   dy.classList.toggle("soon",left!=null&&left>=0&&left<=3);
@@ -402,20 +383,19 @@ function makeInc(it){
 }
 function paint(){
   const by=(a,b)=>(a.order??0)-(b.order??0);
-  const o=items.filter(x=>!x.done).sort(by),d=items.filter(x=>x.done).sort(by);
-  place(openL,o,rows,makeRow);place(doneL,d,rows,makeRow);place(incL,incomes,irows,makeInc);
+  const o=items.slice().sort(by);
+  place(openL,o,rows,makeRow);place(incL,incomes,irows,makeInc);
   const ids=new Set(items.map(x=>x.id));for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
   const iids=new Set(incomes.map(x=>x.id));for(const [id,li] of irows)if(!iids.has(id)){li.remove();irows.delete(id)}
   $("empty").hidden=items.length>0;
-  $("doneLabel").textContent="完了 "+d.length+"件";
   sums();
 }
 const tot=m=>{const out=m.items.reduce((s,x)=>s+(x.amount||0),0),inc=m.incomes.reduce((s,x)=>s+(x.amount||0),0),paid=m.items.filter(x=>x.done).reduce((s,x)=>s+(x.amount||0),0);return {out,inc,paid,bal:inc-out}};
 function sums(){
   sync();
-  const t=tot(months[cur]),dn=items.filter(x=>x.done).length;
-  $("count").textContent=dn+"/"+items.length+" 済み";
-  $("tIn").textContent=yen(t.inc);$("tOut").textContent=yen(t.out);$("tBal").textContent=yen(t.bal);$("tLeft").textContent=yen(t.out-t.paid);
+  const t=tot(months[cur]);
+  $("count").textContent=items.length+"件";
+  $("tIn").textContent=yen(t.inc);$("tOut").textContent=yen(t.out);$("tBal").textContent=yen(t.bal);
   $("balBox").classList.toggle("neg",t.bal<0);
   hist();
 }
@@ -509,7 +489,7 @@ async function reschedule(){
     for(let k=0;k<3;k++){
       const ym=shift(TODAY,k),[y,m]=ym.split("-").map(Number),ld=lastDay(ym);
       for(const it of planFor(ym)){
-        if(it.done||it.day==null)continue;
+        if(it.day==null)continue;
         const d=Math.min(it.day,ld);
         for(const pre of nset.pre?[0,1]:[0]){
           const at=new Date(y,m-1,d-pre,nset.hour,0,0);
