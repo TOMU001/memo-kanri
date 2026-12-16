@@ -112,20 +112,23 @@ summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:44px}
 #hist .v{font-size:14px;font-weight:700;white-space:nowrap}
 #hist .s{grid-column:2/4;font-size:12px;color:var(--mute)}
 #histEmpty{font-size:14px;color:var(--mute)}
-#pin{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 calc(-1*max(18px,env(safe-area-inset-left)));padding:calc(6px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-left)) 8px;border-bottom:1px solid transparent;transition:box-shadow .2s,border-color .2s}
-#pin.stuck{border-bottom-color:var(--line);box-shadow:0 6px 14px -10px #0004}
+#pin{background:var(--bg);z-index:20}
+#pin.stuck{position:fixed;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));-webkit-transform:translateZ(0);transform:translateZ(0)}
+#pin.stuck>*{max-width:584px;margin-left:auto;margin-right:auto}
+#pin.stuck{border-bottom:1px solid var(--line);box-shadow:0 6px 14px -10px #0004}
 #pin .mnav{margin-top:0}
 #pin .card{margin:6px 0 4px}
 #pin .sub{margin:0}
 #pin.stuck .card div{padding:6px 10px 5px}
 #pin.stuck .card b{font-size:clamp(15px,4.2vw,19px)}
-@media(prefers-reduced-motion:reduce){#pin{transition:none}}
+
 </style>
 </head>
 <body>
 <main>
 <div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
 <h1>メモ管理</h1>
+<div id="pinSpace"></div>
 <div id="pin">
 <div class="mnav"><button id="prevM" type="button" aria-label="前の月">‹</button><b id="ym"></b><span><button id="toNow" type="button">今月へ</button><button id="nextM" type="button" aria-label="次の月">›</button></span></div>
 <div class="card">
@@ -443,9 +446,16 @@ $("loadFile").onclick=()=>$("file").click();
 $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{importData(await f.text(),"ファイルの")}catch(e){bk("ファイルを読めませんでした。")}$("file").value=""};
 
 /* ---- sticky header shadow ---- */
-const pin=$("pin"),sentinel=document.createElement("div");pin.before(sentinel);
-const onScroll=()=>pin.classList.toggle("stuck",sentinel.getBoundingClientRect().top<0);
-addEventListener("scroll",onScroll,{passive:true});onScroll();
+const pin=$("pin"),space=$("pinSpace");
+let pinTop=0;
+const measure=()=>{if(!pin.classList.contains("stuck"))pinTop=space.getBoundingClientRect().top+(window.scrollY||0)};
+const onScroll=()=>{
+  const y=window.scrollY||document.documentElement.scrollTop||0,on=y>pinTop;
+  if(on!==pin.classList.contains("stuck")){space.style.height=on?pin.offsetHeight+"px":"0px";pin.classList.toggle("stuck",on)}
+};
+addEventListener("scroll",onScroll,{passive:true});
+addEventListener("resize",()=>{measure();onScroll()});
+measure();onScroll();setTimeout(()=>{measure();onScroll()},800);
 
 /* ---- boot ---- */
 const s=clean(load());
