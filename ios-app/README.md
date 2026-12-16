@@ -1,6 +1,6 @@
-# メモ管理 iPhoneアプリ版
+# ねこの支払いメモ（iPhoneアプリ版）
 
-Web版の「メモ管理」を、App Storeに出せるiPhoneアプリにしたものです。
+Web版の「メモ管理」をもとにした、App Store販売用のiPhoneアプリ「ねこの支払いメモ」です。
 Macがなくても、**Codemagic（クラウドのMac）** でアプリを作ってApple に送れるようにしてあります。
 
 ## 中身
@@ -40,7 +40,7 @@ Web版からの変更点
 
 ### 3. アプリIDを登録して、アプリの枠を作る
 1. [Identifiers](https://developer.apple.com/account/resources/identifiers/list) で「＋」→「App IDs」→「App」→ Bundle ID に `io.github.tomu001.memokanri` を入れて登録
-2. App Store Connect →「アプリ」→「＋」→「新規App」。プラットフォームはiOS、名前は「メモ管理」（使われていたら別名）、Bundle IDは上のものを選ぶ
+2. App Store Connect →「アプリ」→「＋」→「新規App」。プラットフォームはiOS、名前は「ねこの支払いメモ」（使われていたら別名）、Bundle IDは上のものを選ぶ
 
 ### 4. Codemagic 用の鍵を作る
 1. App Store Connect →「ユーザとアクセス」→「統合」→「App Store Connect API」→ キーを作成（アクセス権は「App Manager」）

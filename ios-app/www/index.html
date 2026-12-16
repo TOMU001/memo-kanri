@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>メモ管理</title>
+<title>ねこの支払いメモ</title>
 <meta name="theme-color" content="#f8f3ff">
 <style>
 :root{color-scheme:light dark;--bg:#f8f3ff;--ink:#3d3456;--mute:#8a80a3;--line:#ece3f8;--acc:#9b7ff0;--field:#ffffff;--ph:#cbc0de;--hero:linear-gradient(135deg,#b59cff,#ff9fc6);--heroInk:#ffffff;--warn:#ff7f96}
@@ -148,7 +148,7 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 <body>
 <main>
 <div class="meta"><span id="edited">編集：—</span><span class="tag" id="month"></span></div>
-<h1>メモ管理</h1>
+<h1>ねこの支払いメモ</h1>
 <div id="pinSpace"></div>
 <div id="pin">
 <div class="mnav"><button id="prevM" type="button" aria-label="前の月">‹</button><b id="ym"></b><span><button id="toNow" type="button">今月へ</button><button id="nextM" type="button" aria-label="次の月">›</button></span></div>
@@ -524,7 +524,7 @@ if(LN){
     if($("nOn").checked){
       let p=await LN.checkPermissions().catch(()=>({display:"denied"}));
       if(p.display!=="granted")p=await LN.requestPermissions().catch(()=>({display:"denied"}));
-      if(p.display!=="granted"){nset.on=false;show();nmsg("iPhoneの「設定」→「メモ管理」→「通知」で、通知をオンにしてください。");return}
+      if(p.display!=="granted"){nset.on=false;show();nmsg("iPhoneの「設定」→「ねこの支払いメモ」→「通知」で、通知をオンにしてください。");return}
       nset.on=true;nmsg("オンにしました。「日付」を入れた支払いの日にお知らせします。");
     }else{nset.on=false;nmsg("オフにしました。")}
     keep();

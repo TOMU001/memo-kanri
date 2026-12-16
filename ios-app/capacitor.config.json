@@ -1,6 +1,6 @@
 {
   "appId": "io.github.tomu001.memokanri",
-  "appName": "メモ管理",
+  "appName": "ねこの支払いメモ",
   "webDir": "www",
   "ios": {
     "contentInset": "never",
