@@ -10,7 +10,7 @@ Macがなくても、**Codemagic（クラウドのMac）** でアプリを作っ
 | `www/index.html` | アプリの画面（Web版をもとに、通知とオリジナルデザインを加えたもの） |
 | `ios/` | iPhoneアプリの本体（Xcodeプロジェクト） |
 | `capacitor.config.json` | アプリ名・ID などの設定 |
-| `site/privacy.html`・`site/support.html` | プライバシーポリシーとサポートページ（審査で必要。問い合わせ先は仮置き） |
+| `site/privacy.html`・`site/support.html` | プライバシーポリシーとサポートページ（審査で必要。公開先：https://tomu001.github.io/memo-kanri/app/privacy.html と /app/support.html） |
 | `../codemagic.yaml` | クラウドでビルドしてAppleへ送る設定 |
 
 Web版からの変更点
