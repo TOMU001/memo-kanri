@@ -140,6 +140,9 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 .nopt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px;color:var(--mute);padding:4px 0 2px}
 .nopt select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 @media(max-width:360px){.day{min-width:40px;padding:0 4px}.hd{width:28px}}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{min-height:40px;border:0;border-radius:999px;background:none;font-weight:700;color:var(--mute);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--acc);color:#fff}
 </style>
 </head>
 <body>
@@ -189,6 +192,16 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 <textarea id="memo" aria-label="メモ" placeholder="引き落とし日、口座、支払い方法など"></textarea>
 <p class="note" id="saved"></p>
 
+<details id="viewBox">
+  <summary>文字の大きさ</summary>
+  <div class="bk">
+    <div class="seg" role="radiogroup" aria-label="文字の大きさ">
+      <button type="button" data-z="1">標準</button><button type="button" data-z="1.12">大きめ</button><button type="button" data-z="1.25">特大</button>
+    </div>
+    <p style="margin-top:8px">画面全体の文字とボタンが大きくなります。</p>
+  </div>
+</details>
+
 <details id="notifBox" hidden>
   <summary>支払日のお知らせ</summary>
   <div class="bk">
@@ -205,7 +218,7 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 <details id="bkBox">
   <summary>データの引き継ぎ（機種変更・バックアップ）</summary>
   <div class="bk">
-    <p>データはこのiPhoneの中だけに保存され、外部に送信されることはありません。機種変更のときは、ここで引き継ぎコードかファイルを使って移してください。</p>
+    <p>データはこのiPhoneの中（アプリ専用の保存場所）だけに保存され、外部に送信されることはありません。機種変更のときは、ここで引き継ぎコードかファイルを使って移してください。</p>
     <h3>移す元の端末で</h3>
     <div class="row">
       <button class="btn" id="copyLink" type="button">引き継ぎコードをコピー</button>
@@ -229,7 +242,18 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
   <div class="row"><button class="btn" id="dlgOk" type="button">はい</button><button class="btn ghost" id="dlgNo" type="button">やめる</button></div></dialog>
 
 <script>
-{
+/* durable storage: on iPhone the app keeps data in its own Preferences (UserDefaults), not only in the web view */
+window.KV=(()=>{
+  const C=window.Capacitor,PF=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Preferences;
+  const mem={};
+  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+  const ready=(async()=>{if(!PF)return;for(const k of ["pay-memo-v1","pay-memo-notify","pay-memo-ui"]){try{const r=await PF.get({key:k});if(r&&r.value!=null)mem[k]=r.value}catch(e){}}})();
+  return {ready,native:!!PF,
+    get:k=>k in mem?mem[k]:ls.get(k),
+    set:(k,v)=>{mem[k]=v;const ok=ls.set(k,v);if(PF){PF.set({key:k,value:v}).catch(()=>{});return true}return ok}};
+})();
+(async()=>{
+await KV.ready;
 const DEFAULTS=["家賃","駐車場","ネット","スマホ","電気","ガス","水道","食費","日用品","お小遣い","保険","クレジットカード","サブスク"];
 const LS="pay-memo-v1";
 const $=id=>document.getElementById(id);
@@ -270,9 +294,9 @@ function clean(s){
 }
 function snapshot(){sync();return {v:3,months,memo:memo.value,at:lastEdit}}
 function sync(){if(months[cur]){months[cur].items=items;months[cur].incomes=incomes}}
-function persist(){try{localStorage.setItem(LS,JSON.stringify(snapshot()))}catch(e){status("この端末に保存できませんでした（プライベートブラウズ中かもしれません）")}}
+function persist(){try{if(!KV.set(LS,JSON.stringify(snapshot())))throw 0}catch(e){status("この端末に保存できませんでした（プライベートブラウズ中かもしれません）")}}
 function save(){stampEdit(Date.now());persist();queueResched()}
-function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function load(){try{return JSON.parse(KV.get(LS))}catch(e){return null}}
 function ensure(ym){
   if(months[ym])return;
   const keys=Object.keys(months).sort();
@@ -446,7 +470,7 @@ $("undo").onclick=()=>{
 const LN=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins.LocalNotifications;
 const NS="pay-memo-notify";
 let nset={on:false,hour:9,pre:false};
-try{nset={...nset,...JSON.parse(localStorage.getItem(NS)||"{}")}}catch(e){}
+try{nset={...nset,...JSON.parse(KV.get(NS)||"{}")}}catch(e){}
 function nmsg(t){$("nMsg").textContent=t}
 function planFor(ym){
   // the month's own list if it exists, otherwise the names/days carried from the latest earlier month
@@ -462,7 +486,7 @@ async function reschedule(){
     if(!nset.on)return;
     sync();
     const by=new Map(),t0=Date.now();
-    for(let k=0;k<3;k++){
+    for(let k=0;k<12;k++){
       const ym=shift(TODAY,k),[y,m]=ym.split("-").map(Number),ld=lastDay(ym);
       for(const it of planFor(ym)){
         if(it.day==null)continue;
@@ -476,11 +500,17 @@ async function reschedule(){
         }
       }
     }
-    const list=[...by.values()].sort((a,b)=>a.at-b.at).slice(0,60).map((g,i)=>{
+    const groups=[...by.values()].sort((a,b)=>a.at-b.at),MAX=59;
+    const list=groups.slice(0,MAX).map((g,i)=>{
       const names=g.list.map(x=>x.name).join("、"),sum=g.list.reduce((s,x)=>s+(x.amount||0),0);
       return {id:i+1,title:g.pre?"明日は支払日です":"今日は支払日です",
         body:names+(sum?"（合計 "+yen(sum)+"）":""),schedule:{at:g.at,allowWhileIdle:true}};
     });
+    if(list.length){
+      // iPhone keeps only a limited number of reminders, so ask the user to open the app before they run out
+      const lastAt=list[list.length-1].schedule.at,at=new Date(lastAt.getTime()+60*60*1000);
+      list.push({id:900,title:"お知らせの予約がもうすぐ終わります",body:"アプリを開くと、この先の支払日のお知らせを予約し直します。",schedule:{at,allowWhileIdle:true}});
+    }
     if(list.length)await LN.schedule({notifications:list});
   }catch(e){nmsg("お知らせを設定できませんでした。")}
 }
@@ -489,7 +519,7 @@ if(LN){
   $("notifBox").hidden=false;
   const tsel=$("nTime");for(let h=5;h<=22;h++){const o=document.createElement("option");o.value=h;o.textContent=h+":00";tsel.appendChild(o)}
   const show=()=>{$("nOn").checked=nset.on;tsel.value=nset.hour;$("nPre").checked=nset.pre};
-  const keep=()=>{localStorage.setItem(NS,JSON.stringify(nset));queueResched()};
+  const keep=()=>{KV.set(NS,JSON.stringify(nset));queueResched()};
   $("nOn").onchange=async()=>{
     if($("nOn").checked){
       let p=await LN.checkPermissions().catch(()=>({display:"denied"}));
@@ -504,6 +534,18 @@ if(LN){
   show();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueResched()});
 }
+
+/* ---- text size ---- */
+const UI="pay-memo-ui";
+function setZoom(z,keepIt){
+  z=[1,1.12,1.25].includes(z)?z:1;
+  document.querySelector("main").style.zoom=z;$("toast").style.zoom=z;
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-checked",String(Number(b.dataset.z)===z)));
+  if(keepIt)KV.set(UI,JSON.stringify({zoom:z}));
+  setTimeout(()=>{try{measure();onScroll()}catch(e){}},50);
+}
+document.querySelectorAll(".seg button").forEach(b=>{b.setAttribute("role","radio");b.onclick=()=>setZoom(Number(b.dataset.z),true)});
+try{setZoom((JSON.parse(KV.get(UI)||"{}").zoom)||1,false)}catch(e){setZoom(1,false)}
 
 /* ---- dialog ---- */
 let onOk=null;
@@ -577,7 +619,7 @@ if(location.hash.startsWith("#import=")){
   const h=location.hash;history.replaceState(null,"",location.pathname);
   $("bkBox").open=true;setTimeout(()=>importData(h,"引き継ぎリンクの"),300);
 }
-}
+})();
 </script>
 </body>
 </html>
