@@ -99,14 +99,15 @@ summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:44px}
 #pin.stuck>*{max-width:584px;margin-left:auto;margin-right:auto}
 #pin.stuck{border-bottom:1px solid var(--line);box-shadow:0 6px 14px -10px #0004}
 #pin .mnav{margin-top:0}
-#pin .card{margin:6px 0 4px}
-#pin .sub{margin:0}
+#pin .card{margin:30px auto 4px}
+#pin.stuck .card{margin:6px auto 4px}
+#pin .sub{margin:0 auto}
 #pin.stuck .card div{padding:6px 10px 5px}
 #pin.stuck .card b{font-size:clamp(15px,4.2vw,19px)}
 
 /* ---- original look: panels, hero balance, round checks ---- */
 h1{font-size:22px;display:flex;align-items:center;gap:10px;margin:10px 0 12px;letter-spacing:.02em}
-h1::before{content:"";width:30px;height:30px;border-radius:9px;flex:none;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
+h1::before{content:"";width:44px;height:38px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 100%22%3E%3Cg stroke=%22%237a5a48%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M18 58 L22 14 L46 32 Q60 27 74 32 L98 14 L102 58 Q102 92 60 92 Q18 92 18 58Z%22 fill=%22%23fffaf3%22/%3E%3Cpath d=%22M22 14 L46 32 Q38 36 33 44 Q24 34 22 14Z%22 fill=%22%23b8aaa2%22 stroke=%22none%22/%3E%3Cpath d=%22M26 22 L38 31 L29 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M94 22 L82 31 L91 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M38 58 Q44 51 50 58%22 fill=%22none%22/%3E%3Cpath d=%22M70 58 Q76 51 82 58%22 fill=%22none%22/%3E%3Cpath d=%22M54 67 Q57 71 60 67 Q63 71 66 67%22 fill=%22none%22/%3E%3C/g%3E%3Cellipse cx=%2237%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3Cellipse cx=%2283%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3C/svg%3E") center/contain no-repeat}
 .tag::before{border-radius:3px}
 hr{display:none}
 h2{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:26px 2px 8px}
@@ -143,6 +144,12 @@ li.drag{box-shadow:0 10px 24px #0003;border-radius:12px;border-top-color:transpa
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{min-height:40px;border:0;border-radius:999px;background:none;font-weight:700;color:var(--mute);cursor:pointer}
 .seg button[aria-checked=true]{background:var(--acc);color:#fff}
+.card .bal{position:relative;overflow:visible}
+.card .bal::after{content:"";position:absolute;right:18px;top:-30px;width:62px;height:52px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 100%22%3E%3Cg stroke=%22%237a5a48%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M18 58 L22 14 L46 32 Q60 27 74 32 L98 14 L102 58 Q102 92 60 92 Q18 92 18 58Z%22 fill=%22%23fffaf3%22/%3E%3Cpath d=%22M22 14 L46 32 Q38 36 33 44 Q24 34 22 14Z%22 fill=%22%23b8aaa2%22 stroke=%22none%22/%3E%3Cpath d=%22M26 22 L38 31 L29 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M94 22 L82 31 L91 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M38 58 Q44 51 50 58%22 fill=%22none%22/%3E%3Cpath d=%22M70 58 Q76 51 82 58%22 fill=%22none%22/%3E%3Cpath d=%22M54 67 Q57 71 60 67 Q63 71 66 67%22 fill=%22none%22/%3E%3C/g%3E%3Cellipse cx=%2237%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3Cellipse cx=%2283%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 4px #7b5fe033);pointer-events:none}
+#pin.stuck .card .bal::after{display:none}
+h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(--acc);box-shadow:-6px -7px 0 -3px var(--acc),0 -9px 0 -3px var(--acc),6px -7px 0 -3px var(--acc);margin:6px 4px 0 2px}
+#histEmpty::before,#empty::before{content:"";display:block;width:70px;height:58px;margin:0 auto 8px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 100%22%3E%3Cg stroke=%22%237a5a48%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M18 58 L22 14 L46 32 Q60 27 74 32 L98 14 L102 58 Q102 92 60 92 Q18 92 18 58Z%22 fill=%22%23fffaf3%22/%3E%3Cpath d=%22M22 14 L46 32 Q38 36 33 44 Q24 34 22 14Z%22 fill=%22%23b8aaa2%22 stroke=%22none%22/%3E%3Cpath d=%22M26 22 L38 31 L29 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M94 22 L82 31 L91 38Z%22 fill=%22%23ffc6c6%22 stroke=%22none%22/%3E%3Cpath d=%22M38 58 Q44 51 50 58%22 fill=%22none%22/%3E%3Cpath d=%22M70 58 Q76 51 82 58%22 fill=%22none%22/%3E%3Cpath d=%22M54 67 Q57 71 60 67 Q63 71 66 67%22 fill=%22none%22/%3E%3C/g%3E%3Cellipse cx=%2237%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3Cellipse cx=%2283%22 cy=%2270%22 rx=%227%22 ry=%224.5%22 fill=%22%23ffb3c1%22 opacity=%22.8%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.9}
+#histEmpty,#empty{text-align:center}
 </style>
 </head>
 <body>
