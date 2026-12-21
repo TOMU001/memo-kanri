@@ -15,6 +15,7 @@
     "@capacitor/preferences": "^9.0.2",
     "@capacitor/share": "^9.0.0",
     "@capgo/capacitor-native-biometric": "^9.0.2",
+    "@capgo/capacitor-printer": "^9.0.2",
     "@capgo/native-purchases": "^9.0.1"
   },
   "devDependencies": {

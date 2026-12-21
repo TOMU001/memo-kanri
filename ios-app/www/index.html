@@ -227,6 +227,41 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
 #lockScr .ci{width:120px;height:120px;border-radius:50%;background:var(--cat) center/cover;box-shadow:0 0 0 4px #fff,0 6px 18px #0002}
 .prolist{margin:0 0 12px;padding-left:1.2em;font-size:14px}
 .prolist li{display:list-item;min-height:0;border:0;background:none;padding:2px 0}
+/* ---- print sheet ---- */
+.prbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prbtns .btn{padding:0 8px;font-size:14px}
+#printSheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:11mm 12mm}
+  html,body{background:#fff!important;background-image:none!important;zoom:1!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#3b2a22;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#printSheet .ph{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--pl);background-color:var(--pb);background-size:60px 60px}
+#printSheet .ph .pc{width:64px;height:64px;border-radius:50%;background:#fff center/cover no-repeat;border:2px solid var(--pl);flex:none}
+#printSheet .ph b{display:block;font-size:19pt;letter-spacing:.04em}
+#printSheet .ph span{display:block;font-size:10.5pt;color:#8a6f62;margin-top:2px}
+#printSheet .ph .ym{margin-left:auto;font-size:15pt;font-weight:700;color:var(--pa);white-space:nowrap}
+#printSheet .sm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#printSheet .sm div{border:1.5px solid var(--pl);border-radius:12px;padding:6px 12px;min-height:44px}
+#printSheet .sm i{display:block;font-style:normal;font-size:9pt;color:#8a6f62}
+#printSheet .sm b{font-size:14pt}
+#printSheet table{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid var(--pl);border-radius:12px;overflow:hidden}
+#printSheet th{background:var(--pa);color:#fff;font-size:9.5pt;font-weight:700;padding:5px 8px;text-align:left}
+#printSheet td{border-top:1px solid var(--pl);padding:0 8px;height:31px;font-size:11.5pt}
+#printSheet.dense td{height:22px;font-size:9.5pt}
+#printSheet tr:nth-child(even) td{background:var(--pb)}
+#printSheet td.ck{width:20px;text-align:center}
+#printSheet td.ck span{display:inline-block;width:13px;height:13px;border:1.5px solid var(--pa);border-radius:4px;vertical-align:middle}
+#printSheet td.dy{width:62px;color:#6d5448}
+#printSheet td.am{width:110px;text-align:right;font-weight:700}
+#printSheet td.mm{width:150px}
+#printSheet th.am{text-align:right}
+#printSheet tfoot td{background:#fff!important;font-weight:700;border-top:1.5px solid var(--pa)}
+#printSheet .nt{margin-top:10px;border:1.5px dashed var(--pl);border-radius:12px;padding:8px 12px;min-height:60px;white-space:pre-wrap;font-size:10pt}
+#printSheet .nt i{display:block;font-style:normal;font-size:9pt;color:#8a6f62;margin-bottom:2px}
+#printSheet .ft{margin-top:8px;font-size:8pt;color:#a8928a;text-align:right}
+
 /* ---- background patterns per colour theme ---- */
 body{background-attachment:fixed;background-size:84px 84px}
 :root:not([data-skin]) body{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2284%22 height=%2284%22 viewBox=%220 0 80 80%22 opacity=%22.24%22%3E%3Cg fill=%22%23f28a5b%22%3E%3Cellipse cx=%2220%22 cy=%2226%22 rx=%227%22 ry=%226%22/%3E%3Ccircle cx=%2212%22 cy=%2217%22 r=%223%22/%3E%3Ccircle cx=%2217%22 cy=%2212%22 r=%223%22/%3E%3Ccircle cx=%2223%22 cy=%2212%22 r=%223%22/%3E%3Ccircle cx=%2228%22 cy=%2217%22 r=%223%22/%3E%3C/g%3E%3Cg fill=%22%23f28a5b%22 transform=%22translate%2852 50%29 rotate%2820%29%22%3E%3Cellipse cx=%220%22 cy=%228%22 rx=%226%22 ry=%225%22/%3E%3Ccircle cx=%22-7%22 cy=%220%22 r=%222.6%22/%3E%3Ccircle cx=%22-2.5%22 cy=%22-4%22 r=%222.6%22/%3E%3Ccircle cx=%222.5%22 cy=%22-4%22 r=%222.6%22/%3E%3Ccircle cx=%227%22 cy=%220%22 r=%222.6%22/%3E%3C/g%3E%3C/svg%3E")}
@@ -302,6 +337,16 @@ body{background-attachment:fixed;background-size:84px 84px}
   <p id="yrSum"></p>
 </div></div>
 
+<h2>印刷・PDF保存<span class="pro-tag">800円</span></h2>
+<div id="prWrap" class="panel"><div class="inner">
+  <p class="headline" style="font-weight:500;font-size:14px;color:var(--mute);margin:0 0 10px">A4の紙1枚にまとめて、印刷やPDF保存ができます。冷蔵庫に貼ったり、LINEで家族に送ったりできます。</p>
+  <div class="prbtns">
+    <button class="btn" id="prMonth" type="button">今月の支払い表</button>
+    <button class="btn ghost" id="prBlank" type="button">書き込み用シート</button>
+  </div>
+  <p class="note" id="prMsg">次の画面で「プリント」を押すと印刷できます。PDFで保存したり送ったりするときは、その画面の上にある共有ボタン（四角から矢印が出たマーク）を押してください。</p>
+</div></div>
+
 <h2>メモ（全体）</h2>
 <textarea id="memo" aria-label="メモ" placeholder="引き落とし日、口座、支払い方法など"></textarea>
 <p class="note" id="saved"></p>
@@ -318,6 +363,7 @@ body{background-attachment:fixed;background-size:84px 84px}
       <li>年払いの積み立て計算</li>
       <li>Face IDでのロック</li>
       <li>ホーム画面ウィジェット</li>
+      <li>印刷・PDF保存（今月の支払い表・書き込み用シート）</li>
     </ul>
     <div class="row"><button class="btn" id="buyPro" type="button">800円で購入</button><button class="btn ghost" id="restorePro" type="button">購入を復元</button></div>
     <p class="note" id="proMsg"></p>
@@ -401,6 +447,7 @@ body{background-attachment:fixed;background-size:84px 84px}
 </details>
 </main>
 
+<div id="printSheet" aria-hidden="true"></div>
 <div id="lockScr" hidden><span class="ci"></span><b>ロック中です</b><button class="btn" id="unlockBtn" type="button">ロックを解除</button></div>
 <div id="toast"><span id="toastMsg"></span><button class="btn" id="undo" type="button">元に戻す</button></div>
 <dialog id="dlg"><p id="dlgText"></p>
@@ -732,7 +779,7 @@ function gate(wrap){
 function paintPro(){
   $("proState").textContent=pro?"購入済みです。すべての機能が使えます。ありがとうございます！":"一度買えば、ずっと使えます。毎月の料金はかかりません。";
   $("buyPro").hidden=pro;document.body.classList.toggle("pro-on",pro);
-  gate($("cmpWrap"));gate($("yrWrap"));
+  gate($("cmpWrap"));gate($("yrWrap"));gate($("prWrap"));
   document.querySelectorAll("#catPick button").forEach(b=>b.classList.toggle("paid",!pro&&!FREE_CATS.includes(b.dataset.c)));
   if(!pro){const k=curSkin();applySkin("",FREE_CATS.includes(k.c)?k.c:"f01",false);if(lockOn){lockOn=false;KV.set(LK,"0")}}
   else{try{const k=JSON.parse(KV.get(SK)||"{}");applySkin(k.s||"",k.c||"1",false)}catch(e){}}
@@ -787,6 +834,39 @@ function applySkin(sk,c,keepIt){
 function curSkin(){try{return JSON.parse(KV.get(SK)||"{}")}catch(e){return {}}}
 document.querySelectorAll("#skinPick button").forEach(b=>b.onclick=()=>{if(needPro())return;applySkin(b.dataset.s,curSkin().c||"1",true)});
 document.querySelectorAll("#catPick button").forEach(b=>b.onclick=()=>{if(!FREE_CATS.includes(b.dataset.c)&&needPro())return;applySkin(pro?(curSkin().s||""):"",b.dataset.c,true)});
+
+/* ---- print / PDF sheets ---- */
+const SHEETPAL={"":["#fff3ea","#f6d9c6","#ef8452"],lav:["#f8f3ff","#e4d8f7","#8f6fe6"],mint:["#eefaf5","#cdeadd","#2f9e76"],sakura:["#fff1f4","#f7d2dd","#e05b82"],sky:["#eef6ff","#cfe1f7","#3f83d6"],lemon:["#fffbe6","#f2e3a6","#d19a00"],latte:["#f7f1ea","#e4d5c4","#9a6a48"],apple:["#fff1f0","#f4d0cc","#d9483f"],berry:["#f1f2ff","#d6d9f5","#5059cc"],leaf:["#f3faea","#d3e9bf","#4f9330"]};
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+async function buildSheet(blank){
+  const el=$("printSheet"),sk=document.documentElement.dataset.skin||"",pal=SHEETPAL[sk]||SHEETPAL[""];
+  el.style.setProperty("--pb",pal[0]);el.style.setProperty("--pl",pal[1]);el.style.setProperty("--pa",pal[2]);
+  const pat=getComputedStyle(document.body).backgroundImage;
+  const [y,m]=cur.split("-").map(Number),its=items.slice().sort((a,b)=>(a.order||0)-(b.order||0)),t=tot(months[cur]);
+  let rows="";
+  its.forEach(x=>{rows+='<tr><td class="ck"><span></span></td><td class="dy">'+(x.day?x.day+"日":"")+'</td><td>'+escH(x.name)+'</td><td class="am">'+(blank||x.amount==null?"":yen(x.amount))+'</td><td class="mm"></td></tr>'});
+  const pad=blank?Math.max(0,22-its.length):Math.max(0,Math.min(4,20-its.length));
+  for(let i=0;i<pad;i++)rows+='<tr><td class="ck"><span></span></td><td class="dy"></td><td></td><td class="am"></td><td class="mm"></td></tr>';
+  el.className=its.length+pad>26?"dense":"";
+  const box=(k,v)=>'<div><i>'+k+'</i><b>'+v+'</b></div>';
+  const note=blank?"":(months[cur].note||"");
+  el.innerHTML='<div class="ph"><span class="pc"></span><div><b>ねこの支払いメモ</b><span>'+(blank?"書き込み用の支払い表":"今月の支払い表")+'</span></div><div class="ym">'+(blank?"　　年　　月":y+"年"+m+"月")+'</div></div>'+
+    '<div class="sm">'+(blank?box("収入","")+box("支払いの合計","")+box("残り",""):box("収入",yen(t.inc))+box("支払いの合計",yen(t.out))+box("残り",yen(t.bal)))+'</div>'+
+    '<table><thead><tr><th>✓</th><th>支払日</th><th>項目</th><th class="am">金額</th><th>メモ</th></tr></thead><tbody>'+rows+'</tbody>'+
+    '<tfoot><tr><td></td><td></td><td>合計</td><td class="am">'+(blank?"":yen(t.out))+'</td><td></td></tr></tfoot></table>'+
+    '<div class="nt"><i>メモ</i>'+escH(note)+'</div><div class="ft">ねこの支払いメモ</div>';
+  const ph=el.querySelector(".ph");if(pat&&pat!=="none")ph.style.backgroundImage=pat;
+  el.querySelector(".pc").style.backgroundImage=catCss(curSkin().c||"f01");
+}
+async function printSheet(blank){
+  if(needPro())return;
+  await buildSheet(blank);
+  const P=plug("Printer"),name=blank?"支払い表（書き込み用）":"支払い表 "+ymLabel(cur);
+  try{if(P)await P.printWebView({name});else window.print()}
+  catch(e){$("prMsg").textContent="印刷の画面を開けませんでした。もう一度お試しください。"}
+}
+$("prMonth").onclick=()=>printSheet(false);
+$("prBlank").onclick=()=>printSheet(true);
 
 /* ---- chart & month-over-month ---- */
 function paintCmp(){
