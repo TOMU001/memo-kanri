@@ -293,7 +293,7 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
   <div class="bk">
     <p id="proState">一度買えば、ずっと使えます。毎月の料金はかかりません。</p>
     <ul class="prolist">
-      <li>猫の着せ替え（猫25種類・色10種類）</li>
+      <li>猫の着せ替え（猫24種類・色10種類）</li>
       <li>グラフと先月との比較</li>
       <li>年払いの積み立て計算</li>
       <li>Face IDでのロック</li>
@@ -734,10 +734,10 @@ function mood(t){
 
 /* ---- cat & color dress-up ---- */
 const SK="pay-memo-skin";
-const CATS=["ベンガル","リボン","白ねこ","スコティッシュ","茶トラ","オレンジ","銀灰トラ","シャム","はちわれ","青灰","サングラス","バンダナ","パーカー","タキシード","ヘッドホン","ウインク","キャップ","ポーズ","ピース","星メガネ","たんけん家","宇宙飛行士","工事","魔法使い","探偵"];
-(()=>{const box=$("catPick");CATS.forEach((n,i)=>{const id="f"+String(i+1).padStart(2,"0"),b=document.createElement("button");b.type="button";b.dataset.c=id;
+const CATS=[[1,"ベンガル"],[2,"リボン"],[4,"スコティッシュ"],[5,"茶トラ"],[6,"オレンジ"],[7,"銀灰トラ"],[8,"シャム"],[9,"はちわれ"],[10,"青灰"],[11,"サングラス"],[12,"バンダナ"],[13,"パーカー"],[14,"タキシード"],[15,"ヘッドホン"],[16,"ウインク"],[17,"キャップ"],[18,"ポーズ"],[19,"ピース"],[20,"星メガネ"],[21,"たんけん家"],[22,"宇宙飛行士"],[23,"工事"],[24,"魔法使い"],[25,"探偵"]];
+(()=>{const box=$("catPick");CATS.forEach(([i,n])=>{const id="f"+String(i).padStart(2,"0"),b=document.createElement("button");b.type="button";b.dataset.c=id;
   const t=document.createElement("span");t.className="ct full";t.style.backgroundImage='url("cats/c'+id.slice(1)+'.webp")';b.append(t,document.createTextNode(n));box.appendChild(b)})})();
-function catId(c){c=String(c);return /^f\d\d$/.test(c)&&Number(c.slice(1))>=1&&Number(c.slice(1))<=CATS.length?c:"f01"}
+function catId(c){c=String(c);return CATS.some(([i])=>"f"+String(i).padStart(2,"0")===c)?c:"f01"}
 function catCss(c){return 'url("cats/c'+catId(c).slice(1)+'.webp")'}
 function applySkin(sk,c,keepIt){
   if(sk)document.documentElement.dataset.skin=sk;else delete document.documentElement.dataset.skin;
