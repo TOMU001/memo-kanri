@@ -290,6 +290,7 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
   <input id="newName" placeholder="追加する項目を入力" autocomplete="off" enterkeyhint="done" aria-label="新しい項目">
   <button class="btn" id="addGo" type="submit">追加</button>
 </form>
+<p class="note" id="limit" style="padding-left:36px"></p>
 <hr>
 
 <h2 id="mnoteH">この月のメモ</h2>
@@ -323,6 +324,7 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
   <div class="bk">
     <p id="proState">一度買えば、ずっと使えます。毎月の料金はかかりません。</p>
     <ul class="prolist">
+      <li>支払いの項目が無制限（無料版は8つまで）</li>
       <li>支払日のお知らせ（当日・前日）</li>
       <li>猫の着せ替え（猫24種類・色10種類）</li>
       <li>グラフと先月との比較</li>
@@ -451,7 +453,10 @@ function plug(n){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNative
 
 /* ---- data ---- */
 const num=v=>typeof v==="number"&&isFinite(v)?Math.round(v):null;
-const defItems=()=>DEFAULTS.map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1,day:null}));
+const FREE_START=5,FREE_ADD=3,FREE_MAX=FREE_START+FREE_ADD;
+const isPro=()=>KV.get("pay-memo-pro")==="1";
+const startList=()=>isPro()?DEFAULTS:DEFAULTS.slice(0,FREE_START);
+const defItems=()=>startList().map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1,day:null}));
 const dayOf=v=>{v=num(v);return v!=null&&v>=1&&v<=31?v:null};
 const defInc=()=>[{id:"in1",name:"給料",amount:null}];
 function cleanMonth(x){
@@ -560,6 +565,12 @@ function makeInc(it){
   del.onclick=()=>removeInc(li.dataset.id);
   return li;
 }
+function limitMsg(blocked){
+  const el=$("limit");if(!el)return;
+  if(isPro()){el.textContent="";return}
+  const left=FREE_MAX-items.length;
+  el.textContent=blocked||left<=0?"無料版で入れられる支払いは"+FREE_MAX+"つまでです。全機能（800円）で無制限になります。":"無料版は、あと"+left+"つ追加できます（"+FREE_MAX+"つまで）。";
+}
 function paint(){
   const by=(a,b)=>(a.order??0)-(b.order??0);
   const o=items.slice().sort(by);
@@ -567,6 +578,7 @@ function paint(){
   const ids=new Set(items.map(x=>x.id));for(const [id,li] of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
   const iids=new Set(incomes.map(x=>x.id));for(const [id,li] of irows)if(!iids.has(id)){li.remove();irows.delete(id)}
   $("empty").hidden=items.length>0;
+  limitMsg(false);
   sums();
 }
 const tot=m=>{const out=m.items.reduce((s,x)=>s+(x.amount||0),0),inc=m.incomes.reduce((s,x)=>s+(x.amount||0),0),paid=m.items.filter(x=>x.done).reduce((s,x)=>s+(x.amount||0),0);return {out,inc,paid,bal:inc-out}};
@@ -627,7 +639,8 @@ function startDrag(e,li){
 function imeSafe(inp){let c=false;inp.addEventListener("compositionstart",()=>c=true);inp.addEventListener("compositionend",()=>c=false);inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||c||e.keyCode===229))e.preventDefault()},true)}
 imeSafe($("newName"));imeSafe($("incName"));imeSafe($("mnote"));
 $("addForm").onsubmit=e=>{
-  e.preventDefault();const v=$("newName").value.trim();if(!v){$("newName").focus();return}
+  e.preventDefault();
+  if(!isPro()&&items.length>=FREE_MAX){limitMsg(true);needPro();return}const v=$("newName").value.trim();if(!v){$("newName").focus();return}
   const order=items.reduce((m,x)=>Math.max(m,x.order??0),0)+1;
   items.push({id:uid(),name:v,done:false,amount:null,order,day:null});save();paint();$("newName").value="";
 };
@@ -636,7 +649,7 @@ $("incForm").onsubmit=e=>{
   incomes.push({id:uid(),name:v,amount:null});save();paint();$("incName").value="";
   const li=irows.get(incomes[incomes.length-1].id);li&&li.querySelector(".am").focus();
 };
-$("seed").onclick=()=>{DEFAULTS.forEach((n,i)=>{if(!find("d"+(i+1)))items.push({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1,day:null})});save();paint()};
+$("seed").onclick=()=>{startList().forEach((n,i)=>{if(!find("d"+(i+1)))items.push({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1,day:null})});save();paint()};
 let last=null,tt;
 function toast(msg,undoable){$("toastMsg").textContent=msg;$("undo").hidden=!undoable;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
 function remove(id){const it=find(id);if(!it)return;last={kind:"item",v:{...it},ym:cur};items=items.filter(x=>x.id!==id);save();paint();toast("「"+it.name+"」を削除しました",true)}
@@ -734,6 +747,7 @@ function paintPro(){
   if(!pro){applySkin("","1",false);if(lockOn){lockOn=false;KV.set(LK,"0")}}
   else{try{const k=JSON.parse(KV.get(SK)||"{}");applySkin(k.s||"",k.c||"1",false)}catch(e){}}
   $("lockOn").checked=lockOn;
+  limitMsg(false);
   if(typeof queueResched==="function")queueResched();
   paintCmp();pushWidget();
 }
