@@ -220,6 +220,9 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
 @keyframes hop{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 4px))}}
 @media(prefers-reduced-motion:reduce){.card .bal.happy::after{animation:none}}
 #catPick{padding:2px}
+#catPick button{position:relative}
+#catPick button.paid::after{content:"800円";position:absolute;top:2px;right:2px;font-size:9px;opacity:.9;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:0 6px}
+.pro-on #catNote{display:none}
 #catPick .ct.full{background-size:88%;background-repeat:no-repeat;background-color:#fff}
 :root[data-catfit] h1::before,:root[data-catfit] .card .bal::after,:root[data-catfit] #histEmpty::before,:root[data-catfit] #empty::before,:root[data-catfit] #lockScr .ci{background-size:86%;background-repeat:no-repeat;background-position:center 60%;background-color:#fffaf5}
 #lockScr{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
@@ -324,9 +327,9 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
   <div class="bk">
     <p id="proState">一度買えば、ずっと使えます。毎月の料金はかかりません。</p>
     <ul class="prolist">
-      <li>支払いの項目が無制限（無料版は8つまで）</li>
+      <li>支払いの項目が無制限（無料版は10個まで）</li>
       <li>支払日のお知らせ（当日・前日）</li>
-      <li>猫の着せ替え（猫24種類・色10種類）</li>
+      <li>猫の着せ替え（猫24種類・色10種類。無料は猫3匹）</li>
       <li>グラフと先月との比較</li>
       <li>年払いの積み立て計算</li>
       <li>Face IDでのロック</li>
@@ -338,12 +341,13 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
 </details>
 
 <details id="skinBox">
-  <summary>猫の着せ替え<span class="pro-tag">800円</span></summary>
+  <summary>猫の着せ替え</summary>
   <div class="bk">
     <h3>猫</h3>
+    <p id="catNote" style="margin:-4px 0 8px">無料で選べるのは3匹です。ほかの猫と色は全機能（800円）で選べます。</p>
     <div class="choices" id="catPick">
     </div>
-    <h3>色</h3>
+    <h3>色<span class="pro-tag">800円</span></h3>
     <div class="choices" id="skinPick">
       <button type="button" data-s=""><span class="sw2" style="background:linear-gradient(135deg,#f9a77c,#f5c46b)"></span>ピーチ</button>
       <button type="button" data-s="lav"><span class="sw2" style="background:linear-gradient(135deg,#b59cff,#ff9fc6)"></span>ラベンダー</button>
@@ -453,7 +457,8 @@ function plug(n){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNative
 
 /* ---- data ---- */
 const num=v=>typeof v==="number"&&isFinite(v)?Math.round(v):null;
-const FREE_START=5,FREE_ADD=3,FREE_MAX=FREE_START+FREE_ADD;
+const FREE_CATS=["f01","f05","f09"];
+const FREE_START=5,FREE_ADD=5,FREE_MAX=FREE_START+FREE_ADD;
 const isPro=()=>KV.get("pay-memo-pro")==="1";
 const startList=()=>isPro()?DEFAULTS:DEFAULTS.slice(0,FREE_START);
 const defItems=()=>startList().map((n,i)=>({id:"d"+(i+1),name:n,done:false,amount:null,order:i+1,day:null}));
@@ -569,7 +574,7 @@ function limitMsg(blocked){
   const el=$("limit");if(!el)return;
   if(isPro()){el.textContent="";return}
   const left=FREE_MAX-items.length;
-  el.textContent=blocked||left<=0?"無料版で入れられる支払いは"+FREE_MAX+"つまでです。全機能（800円）で無制限になります。":"無料版は、あと"+left+"つ追加できます（"+FREE_MAX+"つまで）。";
+  el.textContent=blocked||left<=0?"無料版で入れられる支払いは"+FREE_MAX+"個までです。全機能（800円）で無制限になります。":"無料版は、あと"+left+"個追加できます（"+FREE_MAX+"個まで）。";
 }
 function paint(){
   const by=(a,b)=>(a.order??0)-(b.order??0);
@@ -742,9 +747,10 @@ function gate(wrap){
 }
 function paintPro(){
   $("proState").textContent=pro?"購入済みです。すべての機能が使えます。ありがとうございます！":"一度買えば、ずっと使えます。毎月の料金はかかりません。";
-  $("buyPro").hidden=pro;
+  $("buyPro").hidden=pro;document.body.classList.toggle("pro-on",pro);
   gate($("cmpWrap"));gate($("yrWrap"));
-  if(!pro){applySkin("","1",false);if(lockOn){lockOn=false;KV.set(LK,"0")}}
+  document.querySelectorAll("#catPick button").forEach(b=>b.classList.toggle("paid",!pro&&!FREE_CATS.includes(b.dataset.c)));
+  if(!pro){const k=curSkin();applySkin("",FREE_CATS.includes(k.c)?k.c:"f01",false);if(lockOn){lockOn=false;KV.set(LK,"0")}}
   else{try{const k=JSON.parse(KV.get(SK)||"{}");applySkin(k.s||"",k.c||"1",false)}catch(e){}}
   $("lockOn").checked=lockOn;
   limitMsg(false);
@@ -796,7 +802,7 @@ function applySkin(sk,c,keepIt){
 }
 function curSkin(){try{return JSON.parse(KV.get(SK)||"{}")}catch(e){return {}}}
 document.querySelectorAll("#skinPick button").forEach(b=>b.onclick=()=>{if(needPro())return;applySkin(b.dataset.s,curSkin().c||"1",true)});
-document.querySelectorAll("#catPick button").forEach(b=>b.onclick=()=>{if(needPro())return;applySkin(curSkin().s||"",b.dataset.c,true)});
+document.querySelectorAll("#catPick button").forEach(b=>b.onclick=()=>{if(!FREE_CATS.includes(b.dataset.c)&&needPro())return;applySkin(pro?(curSkin().s||""):"",b.dataset.c,true)});
 
 /* ---- chart & month-over-month ---- */
 function paintCmp(){
