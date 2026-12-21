@@ -201,6 +201,9 @@ h2::before{width:12px;height:12px;border-radius:50% 50% 45% 45%;background:var(-
 .card .bal.happy::after{animation:hop 2.4s ease-in-out infinite}
 @keyframes hop{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 4px))}}
 @media(prefers-reduced-motion:reduce){.card .bal.happy::after{animation:none}}
+#catPick{max-height:330px;overflow-y:auto;padding:2px}
+#catPick .ct.full{background-size:88%;background-repeat:no-repeat;background-color:#fff}
+:root[data-catfit] h1::before,:root[data-catfit] .card .bal::after,:root[data-catfit] #histEmpty::before,:root[data-catfit] #empty::before,:root[data-catfit] #lockScr .ci{background-size:86%;background-repeat:no-repeat;background-position:center 60%;background-color:#fffaf5}
 #lockScr{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
 #lockScr[hidden]{display:none}
 #lockScr .ci{width:120px;height:120px;border-radius:50%;background:var(--cat) center/cover;box-shadow:0 0 0 4px #fff,0 6px 18px #0002}
@@ -714,9 +717,14 @@ function mood(t){
 
 /* ---- cat & color dress-up ---- */
 const SK="pay-memo-skin";
+const CATS=["ベンガル","リボン","白ねこ","スコティッシュ","茶トラ","オレンジ","銀灰トラ","シャム","はちわれ","青灰","サングラス","バンダナ","パーカー","タキシード","ヘッドホン","ウインク","キャップ","ポーズ","ピース","星メガネ","たんけん家","宇宙飛行士","工事","魔法使い","探偵"];
+(()=>{const box=$("catPick");CATS.forEach((n,i)=>{const id="f"+String(i+1).padStart(2,"0"),b=document.createElement("button");b.type="button";b.dataset.c=id;
+  const t=document.createElement("span");t.className="ct full";t.style.backgroundImage='url("cats/c'+id.slice(1)+'.webp")';b.append(t,document.createTextNode(n));box.appendChild(b)})})();
+function catCss(c){c=String(c);if(/^f\d\d$/.test(c)&&Number(c.slice(1))<=CATS.length)return 'url("cats/c'+c.slice(1)+'.webp")';return "var(--cat"+(["1","2","3"].includes(c)?c:"1")+")"}
 function applySkin(sk,c,keepIt){
   if(sk)document.documentElement.dataset.skin=sk;else delete document.documentElement.dataset.skin;
-  document.documentElement.style.setProperty("--cat","var(--cat"+(["1","2","3"].includes(String(c))?c:"1")+")");
+  document.documentElement.style.setProperty("--cat",catCss(c));
+  if(/^f/.test(String(c)))document.documentElement.dataset.catfit="1";else delete document.documentElement.dataset.catfit;
   document.querySelectorAll("#skinPick button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===sk)));
   document.querySelectorAll("#catPick button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===String(c))));
   if(keepIt)KV.set(SK,JSON.stringify({s:sk,c:String(c)}));
