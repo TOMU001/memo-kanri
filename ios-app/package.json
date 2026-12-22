@@ -1,0 +1,24 @@
+{
+  "name": "memo-kanri-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "メモ管理 iPhoneアプリ版（Capacitor）",
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.0",
+    "@capgo/capacitor-native-biometric": "^9.0.2",
+    "@capgo/capacitor-printer": "^9.0.2",
+    "@capgo/native-purchases": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

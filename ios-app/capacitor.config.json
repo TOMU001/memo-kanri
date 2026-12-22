@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.tomu001.memokanri",
+  "appName": "ねこの支払いメモ",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#fff3ea"
+  }
+}
