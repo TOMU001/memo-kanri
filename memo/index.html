@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>メモ帳</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10022b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="メモ帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Kept to CSS and JavaScript that Safari on iOS 12 understands. -->
+<style>
+:root{--deep:#10022b;--pick:#3b1590;--ink:#f6f0ff;--soft:#c3b0ea;--glow:#b26bff;--gold:#ffb63d;--line:#5b2fb0;--red:#ff97a6;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 "Hiragino Sans","Yu Gothic UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,textarea,input{font:inherit;color:inherit;margin:0;-webkit-appearance:none;appearance:none;border-radius:0}
+button{min-height:44px;border:0;background:none;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:active{background:var(--pick)}
+button:focus,input:focus{outline:2px solid #fff;outline-offset:-2px}
+section{position:absolute;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+section>*{position:relative}
+.art{position:absolute;top:0;left:0;right:0;height:0;padding-top:160.8%;background:url(art.jpg) top/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);pointer-events:none}
+#home header{flex:none;padding:14px 16px 8px;padding-top:calc(14px + var(--t))}
+#home .art{top:var(--t)}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1,h2{font-weight:800;line-height:1.1;margin:0}
+h1{font-size:30px;text-shadow:0 0 18px var(--glow)}
+h2{font-size:22px}
+#lv{margin:2px 0 0;font-weight:700;font-size:19px;line-height:1.2;color:var(--gold)}
+#lv small{font-weight:400;font-size:14px;color:var(--soft);margin-left:8px}
+.gold{background:var(--gold);color:#1d0b00;font-weight:700;padding:0 20px}
+.gold:active{background:#ffd07d}
+#new{-webkit-clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#q,#io{width:100%;border:1px solid var(--line);background:rgba(16,2,43,.8)}
+#q{height:44px;margin-top:10px;padding:0 14px}
+::-webkit-input-placeholder{color:var(--soft);opacity:1}
+::placeholder{color:var(--soft);opacity:1}
+#roll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
+#gap{height:calc(108vw - 134px);max-height:430px}
+.find #gap{height:8px}
+#list{margin:0;padding:0;list-style:none}
+#list li{margin-bottom:8px}
+#list button{display:block;width:100%;text-align:left;padding:10px 14px;background:rgba(25,7,66,.94);border:1px solid var(--line)}
+#list b,#list span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list span{color:var(--soft);font-size:14px}
+.card{padding:14px 16px;margin:0 0 8px;background:rgba(25,7,66,.96);border:1px solid var(--line)}
+#hint{border-color:var(--gold)}
+#hint p{margin:0 0 8px}
+nav{flex:none;display:flex;justify-content:space-between;background:var(--deep);border-top:1px solid #35166f;padding:4px 6px;padding-bottom:calc(4px + var(--b))}
+#edit{background:#13042f}
+#edit .art{top:auto;bottom:0;opacity:.32;background-position:bottom;-webkit-mask-image:linear-gradient(transparent 10%,#000 50%);mask-image:linear-gradient(transparent 10%,#000 50%)}
+#edit header{flex:none;display:flex;align-items:center;padding:8px 2px;padding-top:calc(8px + var(--t));border-bottom:1px solid var(--line);background:#1f0a52}
+#edit header button{padding:0 9px}
+#state{flex:1;font-size:14px;line-height:1.3;color:var(--gold);padding:0 6px}
+#body{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;padding:18px 20px 40px;font-size:18px;line-height:32px;background:none;caret-color:var(--gold);-webkit-overflow-scrolling:touch}
+#count{flex:none;margin:0;padding:8px 20px;padding-bottom:calc(8px + var(--b));font-size:14px;text-align:right}
+#save p{margin:14px 0}
+#io{display:block;height:130px;padding:10px 12px;resize:none;font-size:16px;margin-bottom:10px;flex:none}
+#save{background:var(--deep);padding:0 16px 20px;padding-top:calc(14px + var(--t));overflow-y:auto}
+#save .gold,#load{width:100%;flex:none}
+#load{border:1px solid var(--gold);color:var(--gold);font-weight:700}
+.warn{color:var(--red)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + var(--b));margin:0 auto;max-width:488px;background:#240c5e;border:1px solid var(--glow);padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px;z-index:5}
+#undo{font-weight:700;color:var(--gold)}
+</style></head><body>
+<section id="home" aria-label="メモの一覧">
+<div class="art"></div>
+<header><div class="top"><h1 id="h">メモ帳</h1><button id="new" class="gold">新しいメモ</button></div>
+<p id="lv"><span id="lvn">Lv.0</span><small id="lvs"></small></p>
+<input id="q" type="search" placeholder="メモを検索" aria-label="メモを検索" autocomplete="off"></header>
+<div id="roll"><div id="gap"></div>
+<div id="hint" class="card" hidden><p><b>先に、ホーム画面に置いてください</b></p><p>Safariの共有ボタンから「ホーム画面に追加」を選び、できたアイコンから開きます。Safariのまま書いたメモは、ホーム画面のほうには出ません。</p></div>
+<ul id="list"></ul><p id="none" class="card"></p></div>
+<nav><button id="binbtn">ゴミ箱</button><button id="savebtn">バックアップ</button></nav>
+</section>
+<section id="edit" aria-label="メモ" hidden>
+<div class="art"></div>
+<header><button id="close">一覧</button><span id="state" role="status"></span>
+<button id="pin">上に固定</button><button id="copy">コピー</button><button id="del">削除</button>
+<button id="restore" hidden>元に戻す</button><button id="purge" class="warn" hidden>完全に削除</button></header>
+<textarea id="body" maxlength="80000" placeholder="ここに書くと、自動で保存されます" aria-label="メモの本文"></textarea>
+<p id="count"></p>
+</section>
+<section id="save" aria-label="バックアップ" hidden>
+<div class="top"><h2>バックアップ</h2><button id="saveclose">閉じる</button></div>
+<p>メモはこのiPhoneの中だけにあります。機種変更やアイコンの削除で消えるので、ときどき書き出して、自分宛てのメールなどに残してください。</p>
+<button id="out" class="gold">全部のメモを書き出す</button>
+<p>戻すときは、書き出した文字を全部ここに貼って「読み込む」を押します。今あるメモは消えません。</p>
+<textarea id="io" aria-label="書き出した文字を貼る場所" placeholder="ここに貼る"></textarea>
+<button id="load">読み込む</button>
+</section>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">元に戻す</button></div>
+<script>
+(function(){
+'use strict';
+var KEY='watashi-memo.notes.v1',$=function(i){return document.getElementById(i)},body=$('body');
+var notes={},cur=null,bin=false,fault='',timer=0,tt=0,undoFn=null,armed=false,dirty=false;
+
+function read(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY);var o=raw?JSON.parse(raw):{};if(o&&typeof o==='object'&&!Array.isArray(o))return o;throw 0}
+  catch(e){if(raw)try{localStorage.setItem(KEY+'.broken-'+Date.now(),raw)}catch(x){}return{}}
+}
+// Change one note in what is stored now, so another open copy of the page is not overwritten.
+function store(id,note){
+  var all=read();if(note)all[id]=note;else delete all[id];
+  try{localStorage.setItem(KEY,JSON.stringify(all));notes=all;fault='';return true}
+  catch(e){if(note)notes[id]=note;fault='保存できません。空きが足りないか、プライベートブラウズ中です';return false}
+}
+function rnd(){var a=new Uint8Array(12),s='';crypto.getRandomValues(a);for(var i=0;i<12;i++)s+=('0'+a[i].toString(16)).slice(-2);return s}
+function blank(s){return !String(s).trim()}
+function copyOf(n){return Object.assign({body:'',pinned:false,trashed:0,created:Date.now(),updated:Date.now()},n)}
+function flush(){
+  clearTimeout(timer);if(!dirty||!cur)return;
+  var n=copyOf(notes[cur]);n.body=body.value;n.updated=Date.now();
+  if(store(cur,n))dirty=false;draw();
+}
+function patch(id,p){flush();store(id,Object.assign(copyOf(notes[id]),p));draw()}
+function show(name){['home','edit','save'].forEach(function(s){$(s).hidden=s!==name});fit()}
+function open(id,focus){cur=id;dirty=false;disarm();body.value=notes[id]?notes[id].body:'';show('edit');body.scrollTop=0;draw();if(focus)body.focus()}
+function close(){
+  flush();var id=cur,n=id&&notes[id];body.blur();
+  if(n&&!n.trashed&&blank(n.body))store(id,null);
+  cur=null;dirty=false;body.value='';show('home');draw();
+}
+function toast(m,fn){$('tmsg').textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('toast').hidden=true},7000)}
+function disarm(){armed=false;$('purge').textContent='完全に削除'}
+function norm(s){return String(s).normalize('NFKC').toLowerCase()}
+function when(t){
+  var d=new Date(Number(t)||0),n=new Date();
+  if(d.toDateString()===n.toDateString())return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
+  return (d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'年')+(d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+function draw(){
+  var ids=Object.keys(notes),words=norm($('q').value).split(/\s+/).filter(Boolean),list=$('list');
+  $('home').className=words.length?'find':'';
+  var on=ids.filter(function(i){return !!notes[i].trashed===bin&&words.every(function(w){return norm(notes[i].body).indexOf(w)>=0})})
+    .sort(function(a,b){a=notes[a];b=notes[b];return(bin?0:(b.pinned?1:0)-(a.pinned?1:0))||b.updated-a.updated});
+  if(!$('home').hidden){
+    list.textContent='';
+    on.forEach(function(id){
+      var n=notes[id],li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span');
+      var L=String(n.body).split('\n').map(function(x){return x.trim()}).filter(Boolean);
+      t.textContent=(L[0]||'（空のメモ）').slice(0,100);
+      s.textContent=(n.pinned&&!bin?'固定中　':'')+when(n.updated)+(L[1]?'　'+L[1].slice(0,80):'');
+      b.onclick=function(){open(id)};b.appendChild(t);b.appendChild(s);li.appendChild(b);list.appendChild(li);
+    });
+  }
+  var trash=ids.filter(function(i){return notes[i].trashed}).length,lv=ids.filter(function(i){return !notes[i].trashed&&!blank(notes[i].body)}).length;
+  $('lvn').textContent='Lv.'+lv;$('lvs').textContent='メモ '+lv+'件';
+  $('h').textContent=bin?'ゴミ箱':'メモ帳';
+  $('binbtn').textContent=bin?'メモの一覧に戻る':'ゴミ箱'+(trash?'（'+trash+'件）':'');
+  $('none').hidden=on.length>0;
+  $('none').textContent=words.length?'見つかりませんでした。':bin?'ゴミ箱は空です。':'メモはまだありません。「新しいメモ」から書き始められます。';
+  var v=cur&&notes[cur],dead=!!(v&&v.trashed);
+  body.readOnly=dead;
+  ['pin','copy','del'].forEach(function(i){$(i).hidden=dead||!v});
+  ['restore','purge'].forEach(function(i){$(i).hidden=!dead});
+  $('pin').textContent=v&&v.pinned?'固定を外す':'上に固定';
+  var len=body.value.replace(/\n/g,'').length;
+  $('count').textContent=body.value.length>=80000?'1つのメモに書ける上限です。続きは新しいメモに書いてください':len?len+'文字':'';
+  $('state').textContent=fault||(!v&&!dirty?'':dead?'ゴミ箱の中':dirty?'保存中…':'保存済み');
+}
+// Keep the editor above the on-screen keyboard.
+function fit(){
+  var vv=window.visualViewport,e=$('edit');if(!vv)return;
+  if(!e.hidden&&vv.height<window.innerHeight-80){e.style.bottom='auto';e.style.height=vv.height+'px';window.scrollTo(0,0)}
+  else{e.style.bottom='';e.style.height=''}
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+
+function copyText(s,done){
+  function old(){
+    var t=document.createElement('textarea');t.value=s;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(t);
+    t.select();t.setSelectionRange(0,s.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(t);done(ok);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(function(){done(true)},old);else old();
+}
+body.oninput=function(){if(!cur)cur=rnd();dirty=true;clearTimeout(timer);timer=setTimeout(flush,400);draw()};
+$('q').oninput=draw;
+$('new').onclick=function(){bin=false;$('q').value='';open(rnd(),true)};
+$('close').onclick=close;
+$('binbtn').onclick=function(){bin=!bin;$('q').value='';$('roll').scrollTop=0;draw()};
+$('pin').onclick=function(){patch(cur,{pinned:!(notes[cur]&&notes[cur].pinned)})};
+$('del').onclick=function(){
+  flush();var id=cur;if(!notes[id]||blank(notes[id].body))return close();
+  patch(id,{trashed:Date.now()});close();
+  toast('ゴミ箱に移しました',function(){patch(id,{trashed:0});bin=false;open(id)});
+};
+$('restore').onclick=function(){patch(cur,{trashed:0});bin=false;toast('メモの一覧に戻しました')};
+$('purge').onclick=function(){if(!armed){armed=true;$('purge').textContent='本当に削除する';return}var id=cur;cur=null;store(id,null);close()};
+$('undo').onclick=function(){$('toast').hidden=true;if(undoFn)undoFn()};
+$('copy').onclick=function(){copyText(body.value,function(ok){toast(ok?'コピーしました':'コピーできませんでした')})};
+$('savebtn').onclick=function(){show('save')};
+$('saveclose').onclick=function(){show('home');draw()};
+$('out').onclick=function(){
+  if(!Object.keys(notes).length)return toast('書き出すメモがありません');
+  var s=JSON.stringify({app:'watashi-memo',v:1,notes:notes});
+  function viaCopy(){copyText(s,function(ok){if(ok)toast('全部コピーしました。メールなどに貼って残してください');else{$('io').value=s;toast('下の文字を全部選んで、コピーしてください')}})}
+  if(navigator.share)navigator.share({text:s}).catch(function(e){if(!e||e.name!=='AbortError')viaCopy()});else viaCopy();
+};
+$('load').onclick=function(){
+  var s=$('io').value,o=null,add=0,all;
+  try{o=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){}
+  if(!o||o.app!=='watashi-memo'||!o.notes||typeof o.notes!=='object')return toast('読み込めませんでした。書き出した文字を最初から最後まで貼ってください');
+  all=read();
+  Object.keys(o.notes).forEach(function(id){
+    var n=o.notes[id];if(!/^[0-9a-f]{24}$/.test(id)||!n||typeof n.body!=='string')return;
+    if(all[id]&&all[id].updated>=n.updated)return;
+    // A different text under the same note is kept beside the old one, never replaced.
+    var to=all[id]&&all[id].body!==n.body?rnd():id;
+    all[to]={body:n.body,pinned:!!n.pinned,trashed:Number(n.trashed)||0,created:Number(n.created)||Date.now(),updated:Number(n.updated)||Date.now()};add++;
+  });
+  try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){return toast('空きが足りず、読み込めませんでした')}
+  notes=all;$('io').value='';show('home');draw();toast(add?add+'件のメモを読み込みました':'新しく読み込むメモはありませんでした');
+};
+window.addEventListener('storage',function(e){if(e.key===KEY){notes=read();if(cur&&!dirty&&notes[cur])body.value=notes[cur].body;draw()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
+window.addEventListener('pagehide',flush);
+
+notes=read();
+$('hint').hidden=!(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone);
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script></body></html>
