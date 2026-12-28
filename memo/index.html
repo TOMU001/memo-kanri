@@ -41,8 +41,32 @@ h2{font-size:22px}
 ::-webkit-input-placeholder{color:var(--soft);opacity:1}
 ::placeholder{color:var(--soft);opacity:1}
 #roll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
-#gap{height:calc(108vw - 134px);max-height:430px}
+#gap{height:calc(108vw - 186px);max-height:378px}
 .find #gap{height:8px}
+/* tabs: one button per tool in #tabs, one entry in PARTS in the script */
+#tabs{display:flex;margin-top:8px;border:1px solid var(--line);background:rgba(16,2,43,.8)}
+#tabs button{flex:1;font-weight:700;color:var(--soft)}
+#tabs button[aria-selected=true]{background:var(--pick);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+#tsum{margin:2px 0 0;font-weight:700;font-size:19px;line-height:1.2;color:var(--gold)}
+#tsum small{font-weight:400;font-size:14px;color:var(--soft);margin-left:8px}
+#tform{display:flex;margin:10px 0 0}
+#tnew{flex:1;width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-right:0;border-radius:0;background:rgba(16,2,43,.8)}
+#tnew::placeholder{color:var(--soft);opacity:1}
+#tadd{background:var(--gold);color:#1d0b00;font-weight:700;padding:0 18px}
+#troll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-color:var(--line) transparent;padding:96px 16px 8px}
+#tlist{margin:0;padding:0;list-style:none}
+#tlist li{display:flex;align-items:center;margin-bottom:6px;background:rgba(25,7,66,.94);border:1px solid var(--line)}
+#tlist button{min-height:48px}
+#tlist .ck{flex:none;width:48px;padding:0;position:relative}
+#tlist .ck::before{content:"";position:absolute;left:13px;top:13px;width:22px;height:22px;border:2px solid var(--glow)}
+#tlist .done .ck::before{background:var(--gold);border-color:var(--gold)}
+#tlist .done .ck::after{content:"";position:absolute;left:21px;top:16px;width:6px;height:12px;border:solid #1d0b00;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#tlist .tx{flex:1;text-align:left;white-space:normal;overflow-wrap:break-word;word-wrap:break-word;padding:10px 4px}
+#tlist .done .tx{color:var(--soft);text-decoration:line-through}
+#tlist .ed{flex:1;width:100%;height:46px;padding:0 4px;border:0;border-radius:0;background:#10022b}
+#tlist .rm{flex:none;color:var(--soft);font-size:14px}
+#tnone{padding:14px 16px;margin:0;background:rgba(25,7,66,.96);border:1px solid var(--line)}
+#tform{margin-bottom:0}#tclear:disabled{color:var(--soft)}
 #list{margin:0;padding:0;list-style:none}
 #list li{margin-bottom:8px}
 #list button{display:block;width:100%;text-align:left;padding:10px 14px;background:rgba(25,7,66,.94);border:1px solid var(--line)}
@@ -71,12 +95,16 @@ nav{flex:none;display:flex;justify-content:space-between;background:var(--deep);
 <section id="home" aria-label="メモの一覧">
 <div class="art"></div>
 <header><div class="top"><h1 id="h">メモ帳</h1><button id="new" class="gold">新しいメモ</button></div>
+<p id="tsum" hidden><span id="tleft"></span><small id="tdone"></small></p>
 <p id="lv"><span id="lvn">Lv.0</span><small id="lvs"></small></p>
-<input id="q" type="search" placeholder="メモを検索" aria-label="メモを検索" autocomplete="off"></header>
+<div id="tabs" role="tablist"><button id="tab-memo" role="tab" aria-selected="true">メモ</button><button id="tab-todo" role="tab" aria-selected="false">ToDo</button></div>
+<input id="q" type="search" placeholder="メモを検索" aria-label="メモを検索" autocomplete="off">
+<form id="tform" hidden><input id="tnew" maxlength="500" placeholder="やることを書く" aria-label="やることを書く" autocomplete="off" enterkeyhint="done"><button id="tadd">追加</button></form></header>
 <div id="roll"><div id="gap"></div>
 <div id="hint" class="card" hidden><p><b>先に、ホーム画面に置いてください</b></p><p>Safariの共有ボタンから「ホーム画面に追加」を選び、できたアイコンから開きます。Safariのまま書いたメモは、ホーム画面のほうには出ません。</p></div>
 <ul id="list"></ul><p id="none" class="card"></p></div>
-<nav><button id="binbtn">ゴミ箱</button><button id="savebtn">バックアップ</button></nav>
+<div id="troll" hidden><ul id="tlist"></ul><p id="tnone">やることはありません。上に書いて「追加」を押すと、ここに並びます。</p></div>
+<nav><button id="binbtn">ゴミ箱</button><button id="tclear" hidden>済んだものを消す</button><button id="savebtn">バックアップ</button></nav>
 </section>
 <section id="edit" aria-label="メモ" hidden>
 <div class="art"></div>
@@ -88,9 +116,9 @@ nav{flex:none;display:flex;justify-content:space-between;background:var(--deep);
 </section>
 <section id="save" aria-label="バックアップ" hidden>
 <div class="top"><h2>バックアップ</h2><button id="saveclose">閉じる</button></div>
-<p>メモはこのiPhoneの中だけにあります。機種変更やアイコンの削除で消えるので、ときどき書き出して、自分宛てのメールなどに残してください。</p>
-<button id="out" class="gold">全部のメモを書き出す</button>
-<p>戻すときは、書き出した文字を全部ここに貼って「読み込む」を押します。今あるメモは消えません。</p>
+<p>メモとToDoはこのiPhoneの中だけにあります。機種変更やアイコンの削除で消えるので、ときどき書き出して、自分宛てのメールなどに残してください。</p>
+<button id="out" class="gold">メモとToDoを書き出す</button>
+<p>戻すときは、書き出した文字を全部ここに貼って「読み込む」を押します。今あるメモとToDoは消えません。</p>
 <textarea id="io" aria-label="書き出した文字を貼る場所" placeholder="ここに貼る"></textarea>
 <button id="load">読み込む</button>
 </section>
@@ -153,7 +181,7 @@ function draw(){
   }
   var trash=ids.filter(function(i){return notes[i].trashed}).length,lv=ids.filter(function(i){return !notes[i].trashed&&!blank(notes[i].body)}).length;
   $('lvn').textContent='Lv.'+lv;$('lvs').textContent='メモ '+lv+'件';
-  $('h').textContent=bin?'ゴミ箱':'メモ帳';
+  $('h').textContent=tab==='todo'?'ToDo':bin?'ゴミ箱':'メモ帳';
   $('binbtn').textContent=bin?'メモの一覧に戻る':'ゴミ箱'+(trash?'（'+trash+'件）':'');
   $('none').hidden=on.length>0;
   $('none').textContent=words.length?'見つかりませんでした。':bin?'ゴミ箱は空です。':'メモはまだありません。「新しいメモ」から書き始められます。';
@@ -197,19 +225,86 @@ $('restore').onclick=function(){patch(cur,{trashed:0});bin=false;toast('メモ�
 $('purge').onclick=function(){if(!armed){armed=true;$('purge').textContent='本当に削除する';return}var id=cur;cur=null;store(id,null);close()};
 $('undo').onclick=function(){$('toast').hidden=true;if(undoFn)undoFn()};
 $('copy').onclick=function(){copyText(body.value,function(ok){toast(ok?'コピーしました':'コピーできませんでした')})};
+// ToDo tab. The same code runs in both editions of the notepad; todoAll() and todoSet() are the storage below it.
+var PARTS={memo:['new','lv','q','roll','binbtn'],todo:['tsum','tform','troll','tclear']},tab='memo',trows={},todoNote='';
+function setTab(t){
+  tab=PARTS[t]?t:'memo';
+  Object.keys(PARTS).forEach(function(k){
+    PARTS[k].forEach(function(i){$(i).hidden=k!==tab});
+    $('tab-'+k).setAttribute('aria-selected',k===tab);
+  });
+  try{localStorage.setItem('memo.tab',tab)}catch(e){}
+  draw();tdraw();
+}
+function todoRow(id){
+  var li=document.createElement('li'),ck=document.createElement('button'),tx=document.createElement('button'),rm=document.createElement('button');
+  ck.className='ck';ck.setAttribute('role','checkbox');tx.className='tx';rm.className='rm';rm.textContent='削除';
+  function set(p){var d=todoAll()[id];if(d)todoSet(id,Object.assign({},d,p,{updated:Date.now()}))}
+  ck.onclick=function(){var d=todoAll()[id];if(d)set({done:d.done?0:Date.now()})};
+  rm.onclick=function(){var d=todoAll()[id];if(!d)return;todoSet(id,null);toast('ToDoを削除しました',function(){todoSet(id,d)})};
+  tx.onclick=function(){
+    var ed=document.createElement('input'),over=false,d=todoAll()[id];if(!d)return;
+    ed.className='ed';ed.maxLength=500;ed.value=d.text;ed.setAttribute('aria-label','ToDoを書き直す');
+    function end(keep){if(over)return;over=true;var v=ed.value.trim(),now=todoAll()[id];li.replaceChild(tx,ed);if(keep&&v&&now&&v!==now.text)set({text:v})}
+    ed.onblur=function(){end(true)};
+    ed.onkeydown=function(e){if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter')ed.blur();else if(e.key==='Escape')end(false)};
+    li.replaceChild(ed,tx);ed.focus();
+  };
+  li.appendChild(ck);li.appendChild(tx);li.appendChild(rm);
+  return{li:li,ck:ck,tx:tx,rm:rm};
+}
+function tdraw(){
+  var all=todoAll(),list=$('tlist'),ids=Object.keys(all).sort(function(a,b){a=all[a];b=all[b];return(a.done?1:0)-(b.done?1:0)||b.done-a.done||b.created-a.created});
+  Object.keys(trows).forEach(function(id){if(!all[id]){var l=trows[id].li;delete trows[id];if(l.parentNode)l.parentNode.removeChild(l)}});
+  ids.forEach(function(id,i){
+    var d=all[id],r=trows[id]||(trows[id]=todoRow(id)),t=String(d.text);
+    if(r.tx.textContent!==t)r.tx.textContent=t;
+    r.li.className=d.done?'done':'';r.ck.setAttribute('aria-checked',!!d.done);
+    r.ck.setAttribute('aria-label','済み：'+t);r.rm.setAttribute('aria-label','削除：'+t);
+    if(list.children[i]!==r.li)list.insertBefore(r.li,list.children[i]||null);
+  });
+  var done=ids.filter(function(i){return all[i].done}).length;
+  $('tleft').textContent='のこり '+(ids.length-done)+'件';
+  $('tdone').textContent=todoNote||(done?'済み '+done+'件':'');
+  $('tclear').disabled=!done;$('tclear').textContent=done?'済んだものを消す（'+done+'件）':'済んだものはありません';
+  $('tnone').hidden=ids.length>0;
+}
+$('tform').onsubmit=function(e){
+  e.preventDefault();var v=$('tnew').value.trim(),t=Date.now();if(!v)return;
+  $('tnew').value='';todoSet(rnd(),{text:v,done:0,created:t,updated:t});$('troll').scrollTop=0;$('tnew').focus();
+};
+$('tclear').onclick=function(){
+  var all=todoAll(),ids=Object.keys(all).filter(function(i){return all[i].done});if(!ids.length)return;
+  ids.forEach(function(i){todoSet(i,null)});
+  toast('済んだToDoを'+ids.length+'件消しました',function(){ids.forEach(function(i){todoSet(i,all[i])})});
+};
+Object.keys(PARTS).forEach(function(k){$('tab-'+k).onclick=function(){setTab(k)}});
+
+var TKEY='watashi-memo.todos.v1',todos={};
+function todoAll(){return todos}
+function readTodos(){
+  var raw=null;
+  try{raw=localStorage.getItem(TKEY);var o=raw?JSON.parse(raw):{};if(o&&typeof o==='object'&&!Array.isArray(o))return o;throw 0}
+  catch(e){if(raw)try{localStorage.setItem(TKEY+'.broken-'+Date.now(),raw)}catch(x){}return{}}
+}
+function todoSet(id,d){
+  var all=readTodos();if(d)all[id]=d;else delete all[id];
+  try{localStorage.setItem(TKEY,JSON.stringify(all));todoNote=''}catch(e){todoNote='保存できません'}
+  todos=all;tdraw();
+}
 $('savebtn').onclick=function(){show('save')};
 $('saveclose').onclick=function(){show('home');draw()};
 $('out').onclick=function(){
-  if(!Object.keys(notes).length)return toast('書き出すメモがありません');
-  var s=JSON.stringify({app:'watashi-memo',v:1,notes:notes});
+  if(!Object.keys(notes).length&&!Object.keys(todos).length)return toast('書き出すメモやToDoがありません');
+  var s=JSON.stringify({app:'watashi-memo',v:1,notes:notes,todos:todos});
   function viaCopy(){copyText(s,function(ok){if(ok)toast('全部コピーしました。メールなどに貼って残してください');else{$('io').value=s;toast('下の文字を全部選んで、コピーしてください')}})}
   if(navigator.share)navigator.share({text:s}).catch(function(e){if(!e||e.name!=='AbortError')viaCopy()});else viaCopy();
 };
 $('load').onclick=function(){
-  var s=$('io').value,o=null,add=0,all;
+  var s=$('io').value,o=null,add=0,all,tall;
   try{o=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){}
   if(!o||o.app!=='watashi-memo'||!o.notes||typeof o.notes!=='object')return toast('読み込めませんでした。書き出した文字を最初から最後まで貼ってください');
-  all=read();
+  all=read();tall=readTodos();
   Object.keys(o.notes).forEach(function(id){
     var n=o.notes[id];if(!/^[0-9a-f]{24}$/.test(id)||!n||typeof n.body!=='string')return;
     if(all[id]&&all[id].updated>=n.updated)return;
@@ -217,16 +312,21 @@ $('load').onclick=function(){
     var to=all[id]&&all[id].body!==n.body?rnd():id;
     all[to]={body:n.body,pinned:!!n.pinned,trashed:Number(n.trashed)||0,created:Number(n.created)||Date.now(),updated:Number(n.updated)||Date.now()};add++;
   });
-  try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){return toast('空きが足りず、読み込めませんでした')}
-  notes=all;$('io').value='';show('home');draw();toast(add?add+'件のメモを読み込みました':'新しく読み込むメモはありませんでした');
+  if(o.todos&&typeof o.todos==='object')Object.keys(o.todos).forEach(function(id){
+    var d=o.todos[id];if(!/^[0-9a-f]{24}$/.test(id)||!d||typeof d.text!=='string')return;
+    if(tall[id]&&tall[id].updated>=d.updated)return;
+    tall[id]={text:d.text,done:Number(d.done)||0,created:Number(d.created)||Date.now(),updated:Number(d.updated)||Date.now()};add++;
+  });
+  try{localStorage.setItem(TKEY,JSON.stringify(tall));localStorage.setItem(KEY,JSON.stringify(all))}catch(e){return toast('空きが足りず、読み込めませんでした')}
+  notes=all;todos=tall;$('io').value='';show('home');draw();tdraw();toast(add?add+'件を読み込みました':'新しく読み込むものはありませんでした');
 };
-window.addEventListener('storage',function(e){if(e.key===KEY){notes=read();if(cur&&!dirty&&notes[cur])body.value=notes[cur].body;draw()}});
+window.addEventListener('storage',function(e){if(e.key===TKEY){todos=readTodos();tdraw()}if(e.key===KEY){notes=read();if(cur&&!dirty&&notes[cur])body.value=notes[cur].body;draw()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
 window.addEventListener('pagehide',flush);
 
-notes=read();
+notes=read();todos=readTodos();
 $('hint').hidden=!(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone);
-draw();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+(function(){var t='memo';try{t=localStorage.getItem('memo.tab')}catch(e){}setTab(t)})();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){});
 })();
 </script></body></html>

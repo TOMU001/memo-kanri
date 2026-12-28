@@ -1,8 +1,9 @@
-// Lets the notepad open without a connection. Answers from the saved copy and refreshes it in the background.
-var CACHE = 'watashi-memo-v1';
+// Lets the notepad open without a connection. The page itself comes from the network when it answers within 3 seconds, else from the saved copy.
+// Pictures come from the saved copy and are refreshed in the background.
+var CACHE = 'watashi-memo-v2';
 var FILES = ['./', 'art.jpg', 'icon-180.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
@@ -17,6 +18,10 @@ self.addEventListener('fetch', function (e) {
       var net = fetch(e.request).then(function (r) { if (r.ok) return c.put(key, r.clone()).then(function () { return r; }); return r; });
       if (!hit) return net;
       e.waitUntil(net.catch(function () {}));
+      if (key === './') return Promise.race([
+        net.then(function (r) { return r.ok ? r : hit; }, function () { return hit; }),
+        new Promise(function (ok) { setTimeout(function () { ok(hit); }, 3000); })
+      ]);
       return hit;
     });
   }));
